@@ -1,0 +1,27 @@
+case_id,round,actual_status,actual_reason,failed_word,actual_clauses,clause_match_types,passed
+C01,1,accepted,,,"[{""key"":""qFEVER"",""term"":""fever"",""mapping_type"":""exact"",""negated"":true,""severity"":null},{""key"":""qPAIN+qHEAD"",""term"":""cephalalgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":""severe""}]",exact;synonym,true
+C02,1,error,TERM_PENDING,,[],error,true
+C03,1,error,TERM_PENDING,,[],error,true
+C04,1,accepted,,,"[{""key"":""qFEVER"",""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":""severe""}]",exact,true
+C05,1,error,BLOCKED_IDIOM,,[],error,true
+C06,1,not_recognized,INVALID_STRUCTURE,,[],not_recognized,true
+C07,1,not_recognized,INVALID_STRUCTURE,,[],not_recognized,true
+C08,1,accepted,,,"[{""key"":""qFEVER"",""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact,true
+C09,1,accepted,,,"[{""key"":""qFEVER"",""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact,true
+C10,1,not_recognized,UNKNOWN_WORD,kamoras,[],not_recognized,true
+C11,1,not_recognized,INVALID_STRUCTURE,,[],not_recognized,true
+C12,1,accepted,,,"[{""key"":""qFEVER"",""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":null},{""key"":""qCHILL"",""term"":""chills"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact;exact,true
+C13,1,accepted,,,"[{""key"":""qVOMIT"",""term"":""vomiting"",""mapping_type"":""exact"",""negated"":false,""severity"":null},{""key"":""qDIARRHEA"",""term"":""diarrhea"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact;exact,true
+C14,1,accepted,,,"[{""key"":""qPAIN+qMUSCLE"",""term"":""myalgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]",synonym,true
+C15,1,accepted,,,"[{""key"":""qPAIN+qJOINT"",""term"":""arthralgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]",synonym,true
+C16,1,accepted,,,"[{""key"":""qDRYCOUGH"",""term"":""dry cough"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact,true
+C17,1,accepted,,,"[{""key"":""qFEVER"",""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":""severe""}]",exact,true
+C18,1,accepted,,,"[{""key"":""qFATIGUE"",""term"":""fatigue"",""mapping_type"":""broader"",""negated"":false,""severity"":null}]",broader,true
+C19,1,accepted,,,"[{""key"":""qBLEEDGUMS"",""term"":""bleeding gums"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact,true
+C20,1,accepted,,,"[{""key"":""qVOMIT"",""term"":""vomiting"",""mapping_type"":""exact"",""negated"":true,""severity"":null}]",exact,true
+C21,1,accepted,,,"[{""key"":""qPAIN+qHEAD"",""term"":""cephalalgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]",synonym,true
+C22,1,accepted,,,"[{""key"":""qCOUGH"",""term"":""cough"",""mapping_type"":""exact"",""negated"":false,""severity"":""severe""}]",exact,true
+C23,1,accepted,,,"[{""key"":""qDYSPNEA"",""term"":""difficulty breathing"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact,true
+C24,1,accepted,,,"[{""key"":""qDIARRHEA"",""term"":""diarrhea"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact,true
+C25,1,accepted,,,"[{""key"":""qWEAKNESS"",""term"":""weakness"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]",synonym,true
+C26,1,accepted,,,"[{""key"":""qVOMIT"",""term"":""vomiting"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]",exact,true

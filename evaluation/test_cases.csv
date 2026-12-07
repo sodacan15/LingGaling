@@ -1,0 +1,27 @@
+case_id,round,narrative,expected_status,expected_clauses
+C01,1,"Awan ti gurigor, ngem nakaro a sakit ti ulok",accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":true,""severity"":null},{""term"":""cephalalgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":""severe""}]"
+C02,1,sakit ti buksit,error,[]
+C03,1,sakit ti tian,error,[]
+C04,1,nakaro nga gurigor,accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":""severe""}]"
+C05,1,napudot ti ulo,error,[]
+C06,1,panagsakit ti ulo,not_recognized,[]
+C07,1,nakakaro a sakit,not_recognized,[]
+C08,1,nangato nga gurigor,accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C09,1,Aggurigor diay ubing,accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C10,1,kamoras,not_recognized,[]
+C11,1,napudot unay,not_recognized,[]
+C12,1,gurigor/panagliamis,accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":null},{""term"":""chills"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C13,1,panagsarwa ken panagtakki,accepted,"[{""term"":""vomiting"",""mapping_type"":""exact"",""negated"":false,""severity"":null},{""term"":""diarrhea"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C14,1,sakit ti masel,accepted,"[{""term"":""myalgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]"
+C15,1,sakit ti susuop,accepted,"[{""term"":""arthralgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]"
+C16,1,namaga nga uyek,accepted,"[{""term"":""dry cough"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C17,1,nadagsen nga gurigor,accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":""severe""}]"
+C18,1,nalaka a pannakabannog,accepted,"[{""term"":""fatigue"",""mapping_type"":""broader"",""negated"":false,""severity"":null}]"
+C19,1,panagdara ti gugot,accepted,"[{""term"":""bleeding gums"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C20,1,awan ti panagsarwa,accepted,"[{""term"":""vomiting"",""mapping_type"":""exact"",""negated"":true,""severity"":null}]"
+C21,1,sakit daytoy ulok,accepted,"[{""term"":""cephalalgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]"
+C22,1,nakaro ti uyekko,accepted,"[{""term"":""cough"",""mapping_type"":""exact"",""negated"":false,""severity"":""severe""}]"
+C23,1,marigatan nga aganges,accepted,"[{""term"":""difficulty breathing"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C24,1,agburis,accepted,"[{""term"":""diarrhea"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C25,1,agkapsot,accepted,"[{""term"":""weakness"",""mapping_type"":""synonym"",""negated"":false,""severity"":null}]"
+C26,1,agsarua,accepted,"[{""term"":""vomiting"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"

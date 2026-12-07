@@ -1,0 +1,12 @@
+name: linggaling_engine
+description: >-
+  Pure Dart engine for LingGaling: Normalizer, Moore DFA, PDA and Resolver.
+  No Flutter, no platform channels, no network calls.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dev_dependencies:
+  test: ^1.25.0

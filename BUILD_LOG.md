@@ -1,0 +1,298 @@
+# LingGaling build log
+
+- Date: 2026-12-07
+- Agent: OpenCode (SubQ Savant 1.4 Free)
+- Source: `LingGaling App Design Guide`, draft v0.1 (Dec 7, 2026), COSC 302
+- Target folder: `C:\Users\admin\Desktop\LingGaling`
+
+This file records what I built, the decisions I took where the guide is
+silent or marked `[O]`, and what I could not verify here.
+
+## Environment
+
+- `dart` and `flutter` were not installed on this machine.
+- To verify the code I downloaded **Dart SDK 3.14.2** and **Flutter 3.50.2**
+  into `%TEMP%\opencode` (no system install, nothing outside the project was
+  changed).
+- There is no Android SDK, Xcode or device here, so the app was not built or
+  run on Android/iOS.
+
+## Build order (section 13)
+
+- [x] M0 - repo scaffold: `db/`, `engine/` (pure Dart), `app/` (Flutter), docs
+- [x] M1 - SQL seed files, entities, repository interface, SQLite repository
+- [x] M2 - normalizer + Moore DFA
+- [x] M3 - PDA
+- [x] M4 - resolver + pipeline + controller
+- [x] M5 - screen + main (written and widget-tested; not run on a device)
+- [x] M6 - evaluation runner + tests
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| `dart analyze` in `engine/` | No issues found |
+| `dart test` in `engine/` | 17 tests passed (5 normalizer, 3 DFA, 8 PDA, 1 evaluation) |
+| Seed evaluation cases | `C01`-`C12` behave as recorded in `evaluation/test_cases.csv`; `C12` is not asserted because the slash rule is `[O]` |
+| SQL files in SQLite (via Python 3.14 `sqlite3`) | Schema builds; 17 concept rows, 70 lexicon entries, 10 combination rows; the multi-word forms are `awan pay`, `bassit laeng`, `nupay kasta` |
+| `flutter analyze` in `app/` | No errors/warnings. 4 info-level notices that `package:flutter/material.dart` is deprecated in Flutter 3.50.2 in favor of `material_ui`; that package is not a dependency and the guide asks for built-in Flutter, so the standard import stays |
+| `flutter test` in `app/` | 3 widget tests passed (accepted result, unknown word, term pending) |
+| `dart compile exe` + smoke test | `LingGaling.exe` (6.4 MB, self-contained) on the Desktop: case 1 gives two clauses, `napudot ti ulo` gives `BLOCKED_IDIOM`, `panagsakit ti ulo` names `panagsakit`, and interactive mode works |
+| `flutter build web --release` | Built and served from `C:\Users\admin\Desktop\LingGaling Web\`; driven in a real Chromium browser: `Awan ti gurigor, ngem nakaro a sakit ti ulok` shows `fever` (negated) and `cephalalgia` (severe), `napudot ti ulo` shows `ERROR BLOCKED_IDIOM` |
+
+Not verified: running on an Android/iOS device or emulator (M5's "done when"),
+iOS/Android builds, and the runtime SQLite path in the app (sqflite needs a
+device; the SQL itself was validated). No GitHub remote was created - the
+guide lists GitHub `[V]` but there are no credentials here and the user did
+not ask for one.
+
+## Decisions taken where the guide is open
+
+| Topic | Tag | What I did |
+| --- | --- | --- |
+| Slash handling | [O] | Default from section 7: `/` -> `ken`. TODO in `normalizer.dart`. |
+| Unknown words | [O] | Reject the whole input (default). No skip-and-log. |
+| Affix rules | [O] | None; spelling variants are separate lexicon rows. |
+| `ngamin` class | [O] | `x` (default); it behaves like `but` in the PDA. |
+| `qCONJ` state | [O] | Added as a concept state with class `x`. |
+| Multiple severity modifiers | [O] | `severe` wins over `mild`; TODO in `resolver.dart`. |
+| Evaluation label for NULL mapping | [O] | `pending`; the guide only allows exact/synonym/broader/not recognized, so this is a TODO. |
+| Seed data in engine tests | [O] | Read `db/*.sql` directly with a tiny INSERT parser; no second copy. |
+| Bundling SQL as assets | [O] | Generated copies in `app/assets/db/`, synced by `tool/sync_db_assets.dart`. |
+| Database rebuild | [D] | Version is part of the SQLite file name (`linggaling_v1.db`); bump it when the SQL changes. |
+| Platform runners | [O] | Generated `android/` and `ios/` with Flutter 3.50.2 defaults. They are not in the guide's tree, but the app needs them to launch. |
+| App name / package id / min OS | [O] | Display name `LingGaling`; Android id `com.linggaling.linggaling_app`, iOS id `com.linggaling.linggalingApp`; Flutter's default minimum versions. |
+| Standalone exe | - | Added `engine/bin/linggaling.dart` plus a generator that embeds `db/*.sql` into `bin/seed_data.g.dart`; compiled with `dart compile exe`. A GUI build would need Visual Studio (Flutter Windows) or the Android SDK, and neither is installed. |
+| Web target | - | Requested by the user; the guide targets Android and iOS only. On web the SQLite path is unavailable, so `main.dart` uses `buildSeedLexicon()` (generated from `db/*.sql`) instead. The mobile path still uses SQLite. |
+| Case 2 / case 3 expected result | - | Section 12 says "ACCEPTED: pain + abdomen (term pending)", but 10.1 says a NULL term is `ERROR, TERM_PENDING`. I followed 10.1 and flagged the conflict in the README. |
+| Case 11 / case 12 | [O] | Rejection is recorded for both; case 12 is not asserted in the evaluation test. |
+
+## Left as TODO in code
+
+Search for `TODO(` in `engine/` and `app/`: slash rule, multiple severity,
+mapping label, database rebuild, theme. No lexicon entries, medical terms or
+mappings were invented: unconfirmed values are `NULL` in the SQL.
+
+## Update (same day): lexicon expansion from the annotated working document
+
+Input: `Annotated_Mac.pdf` (LingGaling Development Annotations v1, Nov 29
+2026) plus a few live web cross-checks of the new terms.
+
+### Added
+- Existing concepts: `ulomo` (qHEAD), `nadagsen` (qSEV), `nalaka` (qMILD),
+  `nagliamis` (qCHILL).
+- 11 new concept states from the verifier glosses in section 4.3: qVOMIT,
+  qDIARRHEA, qWEAKNESS, qFATIGUE, qBLEEDGUMS, qNOSEBLEED, qJOINT, qMUSCLE,
+  qDRYCOUGH, qJAUNDICE, qREDEYE.
+- 14 new surface forms (several multi-word) and 11 new combination rows,
+  e.g. `sakit ti masel` -> myalgia, `sakit ti susuop` -> arthralgia.
+- Data is now **28 concepts, 88 surface forms, 21 combinations**.
+
+### Kept out (rejected or unconfirmed by the verifiers)
+`ubbo` (uyek only), `sipug`/`angid`, `nalalo`, `wenno` (OR, not AND),
+`kamoras`/`kamuras`, `trangkaso`, `tuko`/`sarut`/`angkit`, `nangato`.
+The reasons are recorded as comments in `db/seed_lexicon.sql`.
+
+### Decisions
+- New symptom terms are the verifiers' English glosses; `mapping_type`
+  stays `NULL` [O].
+- Where the annotated cells conflict (`panateng` vs `sipug`/`angid`),
+  I followed Verifier 2's explicit "Don't include".
+- `masel` stays beside `piskel` because source C2 uses it, although the web
+  check shows `masel` is the borrowed/Tagalog form and `piskel` the Ilocano one.
+- `panagliamis` (spelling used in C2) is not added, only `nagliamis`; C12 stays
+  NOT RECOGNIZED.
+- Fixed a real bug found while expanding: the SQL statement splitter (app and
+  test loader) now ignores `;` inside string literals.
+
+### Verification of the expansion
+
+| Check | Result |
+| --- | --- |
+| SQL in SQLite | 28 concept rows, 88 lexicon entries, 21 combinations, no duplicate surface forms |
+| `dart test` in `engine/` | 17 tests pass; evaluation cases C01-C11 and C13-C20 pass (C12 still `[O]`) |
+| `flutter test` in `app/` | 3 widget tests pass |
+| `LingGaling.exe` | Rebuilt; `panagsarwa ken panagtakki` -> vomiting/diarrhea, `sakit ti masel` -> myalgia |
+| Web build | Rebuilt and driven in Chromium: `panagsarwa ken panagtakki` -> vomiting/diarrhea |
+
+## Update 2: linked synonyms + skip unknown words
+
+Requested by the user: link synonyms, and when a sentence contains some
+recognizable words, ignore the rest and show the words that have meaning.
+
+### Behavior change
+- `MooreDfa.run` now returns `(tokens, skippedWords)` and no longer rejects on
+  an unknown word. This settles the guide's open decision (section 14:
+  reject or skip and log) on the **skip** side.
+- `TranslationResult` gained `recognizedTokens` and `ignoredWords`.
+- The screen and the CLI now show `Ignored: ...`, and when the structure
+  fails they also list `word (term)` for each recognized content word.
+- If nothing at all is recognized, the result stays `NOT RECOGNIZED,
+  UNKNOWN_WORD` with the first unknown word.
+
+### Synonyms linked
+- qPAIN: `masakit`
+- qNEG: `saanen`, `dida`, `dikayo`
+- qCHILL: `panagliamis` (the spelling used in source C2)
+- qCOLD / qCHILL / qRASH combination terms filled with `runny nose`,
+  `chills`, `rash` (the annotated document confirms the glosses; they were
+  `NULL` before).
+- 93 surface forms now.
+
+### Tests
+- New DFA test for skipping unknown words.
+- App widget tests are now 5: accepted, skip + `Ignored`, term pending,
+  recognized-words fallback, fully unknown input.
+- Evaluation: C08, C09 and C12 changed from rejected to accepted; C21
+  (`sakit daytoy ulok`) added. C12 is still not asserted (slash rule `[O]`).
+- `dart test` engine: 17 pass. `flutter test` app: 5 pass.
+- `LingGaling.exe` and the web build rebuilt and checked:
+  `Aggurigor diay ubing` -> fever + `Ignored: ubing`;
+  `panagsakit ti ulo` -> `INVALID_STRUCTURE` + `Recognized: ulo (head)` +
+  `Ignored: panagsakit`.
+
+## Update 3: mapping_type labels
+
+The user confirmed the second reading of "link synonyms": assign the
+`exact` / `synonym` / `broader` labels on the combination rows.
+
+- **exact** (10): fever, cough, chills, rash, vomiting, diarrhea, bleeding
+  gums, nose bleeding, dry cough, jaundice.
+- **synonym** (7): runny nose (`panateng` = colds), cephalalgia (headache),
+  fever for `napudot` + body, weakness (weakening), eye redness (redness of
+  eyes), arthralgia (joint pain), myalgia (muscle pain).
+- **broader** (1): fatigue for "easy fatigability".
+- **NULL**: qPAIN + qABD and qPAIN + qBODY (no confirmed term yet), and the
+  blocked qHOT + qHEAD idiom.
+
+These labels are defaults for the group to review `[O]`; no claim about a
+standardized vocabulary is intended.
+
+Verification: `dart test` 17 pass, `flutter test` 5 pass, `LingGaling.exe` and
+the web build rebuilt. The results CSV now records labels such as
+`exact;synonym`, and the web UI shows `mapping: exact` / `mapping: synonym`.
+
+## Update 4: possessive forms of uyek
+
+The user tested `nakaro ti uyekko`; it failed because `uyekko` was not in the
+lexicon (only `uyek`, `aguyek`, `panagguyek` were).
+
+- Added `uyekko`, `uyekmo`, `uyekna`, `uyekda` to qCOUGH, following the same
+  possessive-enclitic pattern already seeded for `ulo`, `buksit`, `bagi`,
+  `tian` and `gurigor`.
+- TODO `[O]`: these are analogical forms, not yet in the verifier table.
+- Added evaluation case C22 (`nakaro ti uyekko` -> cough, severe).
+- 97 surface forms now. `dart test` 17 pass, `flutter test` 5 pass, and
+  `LingGaling.exe` now gives
+  `ACCEPTED: cough (mapping: exact, severity: severe) [qCOUGH]`.
+
+## Update 5: design bible UI, fonts, icons and the trace view
+
+The user supplied the LingGaling Design Bible (draft) and the logo, and asked
+for the mobile app and the desktop web app. The design is implemented in the
+shared Flutter codebase.
+
+### Design system
+- Colors: the dark and light palettes from the bible; follows the system theme.
+- Type: Inter 400/500/600 and Source Serif 4 400/600, downloaded from Google
+  Fonts and bundled under `app/assets/fonts/` (OFL).
+- Shapes: pill chips and segmented controls, 24 dp cards, 28 dp input.
+- Components: gradient header with the logo, input card, Translate pill,
+  Result / How it works and Plain / Technical switches, status cards, chips,
+  and the "For decision support only" footer.
+
+### Screens
+- **Result**: Translated / Not recognized / Error with status icons, serif
+  terms, Negated / Severe / Mild and Exact / Synonym / Broader / Mapping
+  pending chips, clause keys, plus recognized and ignored words.
+- **How it works**: stage cards 1 Normalizer, 2 Words (DFA), 3 Structure
+  (PDA), 4 Lookup (Resolver). The PDA card has play/pause, prev/next and
+  Plain/Technical descriptions.
+- Engine support: `PdaTraceStep` and an optional trace parameter on
+  `Pda.parse`; `TranslationTrace` and `translateWithTrace` in the pipeline.
+
+### Logo and icons
+- The supplied logo arrived as an inline image, not a file, so I redrew the
+  leaf-and-pulse mark with the bible's teal/lilac gradient in
+  `tool/generate_brand_assets.ps1` and generated all Android mipmaps, all 15
+  iOS AppIcon sizes, the web icons/favicon, and `app/assets/brand/logo.png`
+  for the in-app header.
+- Android and iOS display names are `LingGaling`.
+
+### Verification
+- `dart analyze` engine: no issues; `dart test`: 18 tests.
+- `flutter analyze` app: only the known `material.dart` info notices;
+  `flutter test`: 6 widget tests (including the dark theme).
+- Web build served in Chromium: the Result tab shows fever/Negated/Exact and
+  cephalalgia/Severe/Synonym; How it works shows the 12-step trace with stack
+  details (e.g. R5, q0 to q1, `mn top` / `Z0`).
+- `LingGaling.exe` was rebuilt with the traced engine.
+
+### Notes
+- The visual design is implemented from the bible's palette, type and
+  component descriptions; further visual polish is the author's to refine.
+- `package:flutter/material.dart` is still the standard import; the SDK's
+  suggested replacement is not a dependency.
+
+## Update 6: further vocabulary expansion
+
+The user asked to expand the words and synonyms before packaging the mobile
+app.
+
+### Added
+- New concept **qDYSPNEA** (s, difficulty breathing) with `narigat a
+  panaganges`, `nairut a panaganges`, `marigatan nga aganges` (annotated doc
+  4.2 verifier glosses) and its combination row (`difficulty breathing`,
+  exact).
+- Cross-checked synonyms:
+  - qVOMIT: `agsarua`, `panagsarua` (JBLM Ilocano course; Ilocano Wikipedia
+    "Panagsarua")
+  - qDIARRHEA: `agburis`, `buris` (Constantino dictionary)
+  - qWEAKNESS: `agkapsot`, `kapsot` (JBLM Ilocano course)
+- qNEG: `haanen`, `saannen`, `diakon`, `saanpay`, `haanpay`. These spellings
+  are listed in the design annotations but are still unverified; marked
+  TODO `[O]`.
+- Data is now **29 concepts, 111 surface forms, 22 combination rows**.
+
+### Kept out
+- `wenno` (OR): it is not AND, and the PDA has no OR rule yet.
+- `nangato` (high): no suitable class; mapping it to severity would be a
+  semantic decision.
+- `sipug`/`angid`, `nalalo`: rejected or unconfirmed by the verifiers.
+- Disease names outside the fever-symptom scope (`kamoras`, `trangkaso`,
+  `tuko`, `sarut`, `angkit`).
+
+### Verification
+- SQL loads in SQLite with no duplicate surface forms.
+- `dart test` 18 pass (new cases C23-C26: difficulty breathing, agburis,
+  agkapsot, agsarua).
+- `flutter test` 6 pass.
+- `LingGaling.exe` and the web build rebuilt; `LingGaling-Web.zip` refreshed
+  (14 MB).
+
+## Update 7: new logo design
+
+The user supplied a new logo: a green rounded badge with a white leaf outline
+and a cyan ECG pulse.
+
+- `tool/generate_brand_assets.ps1` redraws it (green `#1F9E80`, cyan
+  `#5BCFE3`) and regenerates all Android mipmaps, the 15 iOS AppIcon sizes,
+  the web icons/favicon and the header `logo.png`.
+- The app header clips the badge to a 12 dp rounded square.
+- `flutter test` 6 pass; the web build and `LingGaling-Web.zip` were
+  refreshed.
+
+## Update 8: Android APK
+
+The user asked for the app file to send to groupmates.
+
+- Installed a temporary JDK 17 and Android SDK (platform 36, build-tools
+  36.0.0) under `%TEMP%\opencode`; nothing was installed system-wide.
+- `flutter build apk --release` succeeded after ~20 minutes (first Gradle run,
+  including an NDK download): `app-release.apk`, 45.7 MB universal APK.
+- Copied to `C:\Users\admin\Desktop\LingGaling.apk`.
+- Checked with `aapt2`/`apksigner`: package `com.linggaling.linggaling_app`,
+  signed with the Android debug certificate. It can be sideloaded, but a real
+  release key is still needed for store distribution.
+- No device or emulator was available, so the APK was not installed and run
+  on Android here.
