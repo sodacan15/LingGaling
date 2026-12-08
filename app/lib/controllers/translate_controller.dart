@@ -17,7 +17,7 @@ class TranslateController extends ChangeNotifier {
   List<HistoryEntry> _history = <HistoryEntry>[];
 
   TranslateController(this.lexicon, {HistoryStore? historyStore})
-    : historyStore = historyStore ?? InMemoryHistoryStore();
+      : historyStore = historyStore ?? InMemoryHistoryStore();
 
   TranslationTrace? get trace => _trace;
 

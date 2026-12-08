@@ -389,3 +389,14 @@ The user asked for the UI and animation from the Design Bible.
   lands; the Start to Main route fades and the logo flies with a Hero.
   Reduce motion disables all movement.
 - 13 app widget tests pass.
+
+## Update 15: automata map and about link
+
+- Added a full **automaton map** (Automata in the drawer): every concept is a
+  station with its class, term and surface forms on a trunk line with
+  class-colored branches, plus the unknown-word state and the PDA states. It
+  is a pan-and-zoom InteractiveViewer with a class legend and a Recenter
+  button.
+- About (Settings and the dialog) now has a short introduction and the
+  GitHub link (url_launcher).
+- 14 app widget tests pass.

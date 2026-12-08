@@ -56,9 +56,9 @@ class _StartScreenState extends State<StartScreen>
         reverseTransitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, animation, secondaryAnimation) =>
             TranslateScreen(
-              controller: widget.translate,
-              settings: widget.settings,
-            ),
+          controller: widget.translate,
+          settings: widget.settings,
+        ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curve = CurvedAnimation(
             parent: animation,

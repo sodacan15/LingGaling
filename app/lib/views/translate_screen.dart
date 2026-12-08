@@ -7,9 +7,11 @@ import '../controllers/translate_controller.dart';
 import '../models/app_settings.dart';
 import '../models/history_entry.dart';
 import '../theme/app_theme.dart';
+import '../widgets/about_text.dart';
 import '../widgets/linggaling_logo.dart';
 import '../widgets/pill_chip.dart';
 import '../widgets/segmented_pill.dart';
+import 'automata_map_screen.dart';
 import 'how_it_works_view.dart';
 import 'settings_screen.dart';
 
@@ -54,7 +56,13 @@ class _TranslateScreenState extends State<TranslateScreen> {
     );
   }
 
-  void _openAutomata() => setState(() => _tab = 1);
+  void _openAutomata() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AutomataMapScreen(lexicon: widget.controller.lexicon),
+      ),
+    );
+  }
 
   void _openNotebook() {
     if (!_scroll.hasClients) return;
@@ -75,6 +83,8 @@ class _TranslateScreenState extends State<TranslateScreen> {
         onDark: Theme.of(context).brightness == Brightness.dark,
       ),
       children: <Widget>[
+        const AboutText(),
+        const SizedBox(height: 8),
         const Text(
           'Works offline. Inputs stay on your device. Not a diagnosis.',
         ),
@@ -158,9 +168,8 @@ class _TranslateScreenState extends State<TranslateScreen> {
                                   child: Text(
                                     'Translate something first to see the '
                                     'steps.',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
                                   ),
                                 );
                               }
@@ -181,7 +190,7 @@ class _TranslateScreenState extends State<TranslateScreen> {
                         const SizedBox(height: 12),
                         _ActionRow(
                           onClear: _clear,
-                          onHowItWorks: _openAutomata,
+                          onHowItWorks: () => setState(() => _tab = 1),
                           onTranslate: _translate,
                         ),
                         const SizedBox(height: 8),
@@ -594,7 +603,9 @@ class _ResultPanelState extends State<_ResultPanel>
           result == null
               ? Text(
                   'The result will appear here.',
-                  style: Theme.of(context).textTheme.bodyMedium
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
                       ?.copyWith(color: colors.textMuted),
                 )
               : switch (result.status) {
@@ -863,26 +874,25 @@ class _RecentSection extends StatelessWidget {
 }
 
 String _mappingLabel(String? mappingType) => switch (mappingType) {
-  'exact' => 'Exact',
-  'synonym' => 'Synonym',
-  'broader' => 'Broader',
-  _ => 'Mapping pending',
-};
+      'exact' => 'Exact',
+      'synonym' => 'Synonym',
+      'broader' => 'Broader',
+      _ => 'Mapping pending',
+    };
 
 String _messageFor(TranslationResult result) => switch (result.reason) {
-  'EMPTY_INPUT' => 'Type an Ilocano symptom term or phrase first.',
-  'INVALID_STRUCTURE' =>
-    'The words do not form a valid symptom phrase. Check the order or '
-        'reword the phrase.',
-  'TERM_PENDING' => 'No medical term is defined for this combination yet.',
-  'BLOCKED_IDIOM' =>
-    'This phrase is a known idiom and is not treated as a symptom.',
-  'NO_COMBINATION' => 'No medical term is defined for this combination.',
-  _ => result.reason,
-};
+      'EMPTY_INPUT' => 'Type an Ilocano symptom term or phrase first.',
+      'INVALID_STRUCTURE' =>
+        'The words do not form a valid symptom phrase. Check the order or '
+            'reword the phrase.',
+      'TERM_PENDING' => 'No medical term is defined for this combination yet.',
+      'BLOCKED_IDIOM' =>
+        'This phrase is a known idiom and is not treated as a symptom.',
+      'NO_COMBINATION' => 'No medical term is defined for this combination.',
+      _ => result.reason,
+    };
 
-String _resultText(TranslationResult result) => result.clauses
-    .map((clause) {
+String _resultText(TranslationResult result) => result.clauses.map((clause) {
       final term = clause.term ?? clause.key;
       final details = <String>[
         if (clause.negated) 'negated',
@@ -890,5 +900,4 @@ String _resultText(TranslationResult result) => result.clauses
         if (clause.mappingType != null) clause.mappingType!,
       ];
       return details.isEmpty ? term : '$term (${details.join(', ')})';
-    })
-    .join('\n');
+    }).join('\n');

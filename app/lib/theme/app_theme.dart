@@ -119,9 +119,8 @@ BoxDecoration surfaceDecoration(BuildContext context, {double radius = 24}) {
 }
 
 ThemeData buildAppTheme(Brightness brightness) {
-  final colors = brightness == Brightness.dark
-      ? AppColors.dark
-      : AppColors.light;
+  final colors =
+      brightness == Brightness.dark ? AppColors.dark : AppColors.light;
   final base = ThemeData(
     brightness: brightness,
     useMaterial3: true,

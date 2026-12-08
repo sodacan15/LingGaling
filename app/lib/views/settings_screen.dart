@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/settings_controller.dart';
 import '../models/app_settings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/about_text.dart';
 import '../widgets/segmented_pill.dart';
 
 /// Appearance, text size, motion, automaton view and about
@@ -118,6 +119,8 @@ class SettingsScreen extends StatelessWidget {
                       'LingGaling v1.0 draft. Works offline. Not a diagnosis.',
                       style: textTheme.bodySmall,
                     ),
+                    const SizedBox(height: 10),
+                    const AboutText(),
                   ],
                 ),
               ),
@@ -139,7 +142,9 @@ class _Label extends StatelessWidget {
     final colors = AppColors.of(context);
     return Text(
       text,
-      style: Theme.of(context).textTheme.labelLarge
+      style: Theme.of(context)
+          .textTheme
+          .labelLarge
           ?.copyWith(color: colors.textMuted),
     );
   }

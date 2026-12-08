@@ -52,11 +52,13 @@ class SharedPreferencesSettingsStore implements SettingsStore {
   @override
   Future<void> save(AppSettings settings) async {
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setString(_theme, switch (settings.themeMode) {
-      ThemeMode.light => 'light',
-      ThemeMode.dark => 'dark',
-      ThemeMode.system => 'system',
-    });
+    await preferences.setString(
+        _theme,
+        switch (settings.themeMode) {
+          ThemeMode.light => 'light',
+          ThemeMode.dark => 'dark',
+          ThemeMode.system => 'system',
+        });
     await preferences.setDouble(_textScale, settings.textScale);
     await preferences.setBool(_reduceMotion, settings.reduceMotion);
     await preferences.setString(
