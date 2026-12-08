@@ -400,3 +400,67 @@ The user asked for the UI and animation from the Design Bible.
 - About (Settings and the dialog) now has a short introduction and the
   GitHub link (url_launcher).
 - 14 app widget tests pass.
+
+## Update 16: Linux support (branch feature/linux-support)
+
+Pull-request branch adding Linux builds and setup; Windows and Android files
+were left untouched.
+
+- **Linux CLI** (`tool/build_cli_linux.sh`): `build` / `install` /
+  `uninstall` commands that compile `engine/bin/linggaling.dart` with
+  `dart compile exe` into `dist/LingGaling` and optionally copy it to
+  `~/.local/bin`. No sudo. Decisions:
+  - Same entry point and seed file as the Windows CLI, so the output format
+    and the exit code are identical by construction (the source never calls
+    `exit()`, so every path exits 0 - kept on purpose, even though error
+    codes like `BLOCKED_IDIOM` could map to non-zero).
+  - The word bank was already compiled in (`bin/seed_data.g.dart`), so the
+    binary runs from any working directory with no SDK and no files on
+    disk; only the doc comment in `engine/bin/linggaling.dart` was updated.
+  - The binary itself is gitignored (`dist/LingGaling`) and not committed.
+- **`start-web.sh`**: Linux counterpart of `Start LingGaling.bat`; serves
+  `app/build/web` (or an extracted web zip) with `python3 -m http.server`
+  bound to 127.0.0.1.
+- **`tool/`**: nothing rewritten. `generate_brand_assets.ps1` is the only
+  Windows-only file and is not needed to build or run (icons are already
+  generated and committed); `sync_db_assets.dart` and the Python doc tools
+  are portable.
+- **`scripts/setup.sh`**: checks git/Dart/Flutter plus the desktop
+  toolchain, prints the exact `dnf` and `apt` lines for whatever is missing
+  instead of installing, then runs `pub get` in `engine/` and `app/` and
+  both test suites (`--check` for the report only). Toolchain list follows
+  the current flutter.dev Linux setup docs (clang, cmake, ninja-build,
+  pkg-config, libgtk-3-dev, libstdc++-12-dev) with Fedora package names
+  plus `sqlite-libs`/`libsqlite3-0` and `python3` for the local scripts.
+- **Linux desktop target**: `flutter create --platforms=linux` in `app/`,
+  plus `sqflite_common_ffi` so `SqliteLexiconRepository` works where there
+  is no native sqflite plugin. Decisions:
+  - The FFI setup lives behind a conditional import
+    (`data/desktop_sqlite.dart` vs `desktop_sqlite_io.dart`) so the web
+    build never compiles `dart:ffi` code and keeps using the embedded seed.
+  - On Linux the database directory is `$XDG_DATA_HOME/linggaling`
+    (`~/.local/share/linggaling/`) because the FFI default
+    `getDatabasesPath()` resolves `.dart_tool/...` against the current
+    working directory, which would reseed a new database per launch folder.
+  - Flutter create's boilerplate (app `README.md`, counter `widget_test.dart`,
+    `analysis_options.yaml` including a missing `flutter_lints`) was removed;
+    only the runner, `.metadata` and the pubspec change were kept.
+- README: new **Linux** section (prerequisites for Fedora and Ubuntu/Debian,
+  CLI build/install, desktop run, web launcher) and Linux rows in the demo
+  table; all Windows instructions kept as they were.
+
+### Verification
+
+- `cd engine && dart test`: 18 pass. `cd app && flutter test`: 14 pass.
+- Linux CLI built and smoke-tested from `/tmp`: the three demo phrases
+  (fever negated + cephalalgia severe, `ERROR: BLOCKED_IDIOM`,
+  `NOT RECOGNIZED` with `Recognized: ulo (head)` / `Ignored: panagsakit`),
+  plus missing argument (interactive banner), empty string
+  (`NOT RECOGNIZED: EMPTY_INPUT`), UTF-8/special characters, multi-argument
+  join and the interactive prompt - all exit 0, matching the Windows source.
+- `flutter build web` and `flutter analyze` pass (only pre-existing infos).
+- `flutter build linux` succeeds; the app launches and creates the seeded
+  database (29 concepts / 111 entries / 22 combinations) at
+  `~/.local/share/linggaling/linggaling_v1.db`.
+- Not verified here: Windows/Android builds (no Windows machine), and the
+  `.exe` itself cannot be executed on Linux (compared against the source).

@@ -19,6 +19,8 @@ Flutter · Dart 3 · SQLite · no network calls · no machine learning
 | **Web** (fastest) | Unzip `LingGaling-Web.zip`, double-click `Start LingGaling.bat`, or serve it yourself: `py -m http.server 8080 --directory web` then open `http://localhost:8080/`. |
 | **Android** | Install `dist/LingGaling.apk` (allow installs from the file manager; it is debug-signed). |
 | **Windows CLI** | `dist/LingGaling.exe "awan ti gurigor, ngem nakaro a sakit ti ulok"` |
+| **Linux CLI** | `tool/build_cli_linux.sh install` then `LingGaling "awan ti gurigor, ngem nakaro a sakit ti ulok"` ([Linux](#linux)) |
+| **Linux desktop** | `cd app && flutter run -d linux` ([Linux](#linux)) |
 | **From source** | `cd app && flutter run` · engine tests: `cd engine && dart test` |
 
 ### Suggested demo flow
@@ -61,10 +63,11 @@ raw input -> Normalizer -> Tokenizer -> Moore DFA -> PDA -> Resolver -> Translat
 ```
 db/            schema + seed data (single source of truth)
 engine/        pure Dart package: Normalizer, DFA, PDA, Resolver, pipeline, evaluation
-app/           Flutter app (Android, iOS, web) + CLI seed data
+app/           Flutter app (Android, iOS, Linux, web) + CLI seed data
 evaluation/    test_cases.csv and results/
 docs/          design bible, automata + lexicon, Group 5 paper (PDF + HTML)
-tool/          seed/doc/icon generators
+tool/          seed/doc/icon generators, Linux CLI build script
+scripts/       setup checker (prerequisites, pub get, tests)
 dist/          APK, web bundle and CLI executable
 ```
 
@@ -85,6 +88,62 @@ Follows the LingGaling Design Bible: dark and light palettes (dark follows the s
 cd engine && dart test     # 18 tests: normalizer, DFA, PDA, evaluation
 cd app && flutter test     # 14 widget tests: result states, history, copy, train map, settings
 ```
+
+## Linux
+
+Everything below runs fully offline on Linux: the CLI, the desktop app and the web build.
+
+### Prerequisites
+
+- **git** and the **Dart SDK >= 3.0** (or Flutter, which bundles Dart) — <https://docs.flutter.dev/get-started/install>
+- For the **desktop app**, the Flutter Linux toolchain (per the [flutter.dev Linux setup docs](https://docs.flutter.dev/platform-integration/linux/setup)):
+
+  Fedora:
+
+  ```console
+  $ sudo dnf install clang cmake ninja-build pkgconf-pkg-config gtk3-devel gcc-c++ sqlite-libs python3
+  ```
+
+  Ubuntu / Debian:
+
+  ```console
+  $ sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev libsqlite3-0 python3
+  ```
+
+To check everything at once, run the setup script. It never installs anything: it prints the commands above for whatever is missing, then runs `dart pub get` / `flutter pub get` and both test suites. Use `./scripts/setup.sh --check` for the report only.
+
+```console
+$ ./scripts/setup.sh
+```
+
+### CLI
+
+```console
+$ tool/build_cli_linux.sh              # builds dist/LingGaling
+$ tool/build_cli_linux.sh install      # builds, then installs to ~/.local/bin
+$ LingGaling "awan ti gurigor, ngem nakaro a sakit ti ulok"
+$ tool/build_cli_linux.sh uninstall    # removes ~/.local/bin/LingGaling
+```
+
+The binary is self-contained: the word bank is compiled in (`engine/bin/seed_data.g.dart`, generated from `db/*.sql`), so it runs from any directory and needs no Dart/Flutter SDK at runtime. With no arguments it starts the interactive prompt, like the Windows CLI. Output format and exit codes are identical to `dist/LingGaling.exe`.
+
+### Desktop app
+
+```console
+$ cd app && flutter run -d linux       # debug run
+$ cd app && flutter build linux        # release bundle
+```
+
+The release bundle lands in `app/build/linux/x64/release/bundle/` (run `linggaling_app` from there). SQLite works on Linux through `sqflite_common_ffi`, backed by the system `libsqlite3` (already present on most distros; `sudo dnf install sqlite-libs` / `sudo apt install libsqlite3-0` otherwise). The database is created at `$XDG_DATA_HOME/linggaling/` (usually `~/.local/share/linggaling/`).
+
+### Web
+
+```console
+$ cd app && flutter build web
+$ ./start-web.sh                       # serves http://localhost:8080 (python3)
+```
+
+`start-web.sh` is the Linux counterpart of the Windows `Start LingGaling.bat`: it serves `app/build/web` (or an extracted `LingGaling-Web.zip`) on `127.0.0.1`, port 8080 by default — `./start-web.sh <directory> <port>` to override.
 
 ## Notes
 
