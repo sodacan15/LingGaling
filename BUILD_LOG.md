@@ -296,3 +296,22 @@ The user asked for the app file to send to groupmates.
   release key is still needed for store distribution.
 - No device or emulator was available, so the APK was not installed and run
   on Android here.
+
+## Update 9: abdominal pain term + documentation set
+
+- Added `abdominal pain` (exact) for qPAIN + qABD, so `sakit ti buksit` and
+  `sakit ti tian` resolve instead of returning TERM_PENDING. Evaluation cases
+  C02/C03 were updated. If the group prefers the plain `stomach ache`, it is
+  one row in `db/seed_combinations.sql`.
+- Built the two documentation PDFs in `docs/` from the design-bible structure:
+  - `LingGaling-App-Design-Bible.pdf` (10 pages): introduction, concept,
+    function, automata design, implementation/tech stack, UI/UX elements and
+    screenshots of the functions.
+  - `LingGaling-Automata-and-Lexicon.pdf` (5 pages): full automata diagram,
+    the word list with annotations, suggested new functions, and the GitHub
+    note.
+  - `tool/build_docs.py` generates the HTML from `db/*.sql` (so the word list
+    cannot drift from the engine); the HTML and screenshots sit beside the
+    PDFs and are printed with headless Chrome.
+- Rebuilt the APK, web bundle and CLI with the new term and refreshed `dist/`.
+- Pushed to GitHub.

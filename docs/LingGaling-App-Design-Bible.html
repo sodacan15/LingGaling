@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LingGaling App Design Bible</title><style>
+@page { size: A4; margin: 15mm 14mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #1B1F3B; font-size: 10.2pt;
+       line-height: 1.5; margin: 0; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: #0C2A5A; }
+h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6pt; }
+h2 { font-size: 15.5pt; margin: 20pt 0 7pt; padding-bottom: 3pt;
+     border-bottom: 2pt solid #1F9E80; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #14194D; page-break-after: avoid; }
+p { margin: 4pt 0 7pt; }
+ul, ol { margin: 3pt 0 8pt 16pt; padding: 0; }
+li { margin: 2pt 0; }
+a { color: #0E7C74; text-decoration: none; }
+.muted { color: #5A6480; }
+.small { font-size: 8.6pt; }
+.c { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; text-align: center; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+             background: #F0F3F9; padding: 0 2pt; border-radius: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 7pt 0 12pt; font-size: 8.8pt; }
+th { background: #14194D; color: #fff; text-align: left; padding: 4pt 5pt;
+     font-weight: 600; }
+td { border-bottom: 0.5pt solid #C9CEDE; padding: 3.2pt 5pt; vertical-align: top; }
+tr:nth-child(even) td { background: #F2F5FA; }
+.callout { border-left: 3pt solid #1F9E80; background: #EDF7F4; padding: 7pt 10pt;
+           margin: 9pt 0; border-radius: 0 4pt 4pt 0; }
+.warn { border-left-color: #B26A1B; background: #FBF3E9; }
+.cover { text-align: center; padding-top: 30mm; page-break-after: always; }
+.cover .logo { width: 118pt; border-radius: 18pt; }
+.cover .lede { font-family: Georgia, serif; font-size: 15pt; color: #0E7C74;
+               margin: 4pt 0 14pt; }
+.cover .meta { font-size: 9.5pt; color: #5A6480; }
+.contents { margin-top: 20pt; text-align: left; display: inline-block; }
+.intro { max-width: 430pt; margin: 18pt auto 0; text-align: left; }
+.intro h3 { margin-top: 0; }
+.contents td { border: none; background: none !important; padding: 1.5pt 8pt; }
+.pill { display: inline-block; border: 0.8pt solid #1F9E80; color: #0E7C74;
+        border-radius: 8pt; padding: 0 5pt; font-size: 7.8pt; margin: 0 2pt 2pt 0; }
+.pill.warn { border-color: #B26A1B; color: #8A4B1F; }
+.pill.err { border-color: #A3294F; color: #A3294F; }
+.shot { width: 58%; display: block; margin: 6pt auto 2pt; border: 0.8pt solid #D5DAE6;
+        border-radius: 5pt; }
+.caption { text-align: center; font-size: 8.6pt; color: #5A6480; margin: 0 0 12pt; }
+.kv { font-size: 8.8pt; }
+.kv td { border: none; background: none !important; padding: 1.5pt 6pt 1.5pt 0; }
+.kv td:first-child { color: #5A6480; width: 74pt; }
+.section { page-break-before: always; }
+svg { width: 100%; height: auto; margin: 6pt 0 10pt; }
+.swatch { display: inline-block; width: 9pt; height: 9pt; border-radius: 2pt;
+          border: 0.5pt solid #888; vertical-align: -1pt; margin-right: 3pt; }
+.pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 4pt;
+            margin: 8pt 0 10pt; }
+.pipeline .box { border: 0.8pt solid #33415C; border-radius: 5pt; padding: 4pt 7pt;
+                 font-size: 8.8pt; background: #fff; }
+.pipeline .arrow { color: #1F9E80; font-weight: 700; }
+</style></head>
+<body>
+<section class="cover">
+  <img class="logo" src="assets/logo.png" alt="LingGaling logo">
+  <h1>LingGaling App Design Bible</h1>
+  <p class="lede">Ilocano to medical terms</p>
+  
+    <p><span class="pill">Moore DFA</span><span class="pill">PDA</span>
+    <span class="pill">Deterministic</span><span class="pill">On-device</span>
+    <span class="pill">Ilocano</span></p>
+    
+  <p class="meta">PDF 1 of the documentation set &middot; Draft v0.2 &middot; December 8, 2026</p>
+  <p class="meta">COSC 302 Automata and Language Theory &middot; BSCS 3-5 &middot; PUP Sta. Mesa</p>
+  <p class="meta">Prepared with OpenCode from the App Design Guide, the Design Bible
+  and the annotated working document.</p>
+  <div class="callout" style="display:inline-block;text-align:left;margin-top:14pt">
+    Feasibility prototype for decision support only. <b>Not a diagnosis.</b></div>
+  <div class="intro">
+    <h3>Introduction</h3>
+    <p>LingGaling translates typed Ilocano symptom terms and short descriptions of
+    fever-related illness into standardized medical terms, fully on device. This
+    document describes the concept, the functions, the automata behind it, the
+    implementation and tech stack, the UI/UX elements, and the screens of the
+    current build. It is based on the App Design Guide, the Design Bible and the
+    annotated working document, and reflects the code in this repository.</p>
+  </div>
+</section>
+
+    <h2>Concept</h2>
+    <p>LingGaling translates typed Ilocano symptom terms and short descriptions
+    about fever-related illness into standardized medical terms. It runs fully
+    on the device and is deterministic and rule-based: a <b>Moore DFA</b>
+    recognizes words, a <b>pushdown automaton</b> checks phrase structure and
+    keeps negation and severity attached to the right symptom, and a
+    <b>resolver</b> maps each accepted clause through a combination table.</p>
+    <p>Why automata: the word layer is a finite lexicon, and the phrase layer
+    needs a stack because Ilocano is predicate-first (modifiers and predicates
+    arrive before the body part or symptom they describe) and because negation
+    must end at a clause boundary. The design never guesses: unknown words are
+    skipped and listed, and invalid structures return <code>NOT RECOGNIZED</code>
+    or <code>ERROR</code> with a reason code.</p>
+    <p>Scope (v1): typed Ilocano input only, fever-related vocabulary, a result
+    with its mapping type, negation and severity, explicit failure results, and
+    a separate evaluation script. Out of scope: voice input, other languages,
+    diagnosis or treatment advice, accounts, query logging, a lexicon browser
+    and affix rules.</p>
+    <div class="callout">29 concept states, 111 surface forms and
+    22 combination rows are loaded from the bundled SQL seed data.</div>
+    
+
+    <h2>Function</h2>
+    <table>
+      <tr><th style="width:38pt">ID</th><th style="width:120pt">Function</th><th>Implementation</th></tr>
+      <tr><td>F1</td><td>Input</td><td>One text field for a typed Ilocano term or short description, and a Translate button.</td></tr>
+      <tr><td>F2</td><td>Translate</td><td>Runs the pipeline Normalizer &rarr; Tokenizer &rarr; Moore DFA &rarr; PDA &rarr; Resolver and stops at the first failure.</td></tr>
+      <tr><td>F3</td><td>Show result</td><td>For each accepted clause: the medical term, its mapping type (exact, synonym, broader), negation and severity.</td></tr>
+      <tr><td>F4</td><td>Show failure</td><td><code>NOT RECOGNIZED</code> or <code>ERROR</code> with a reason code, the unknown word when there is one, and the recognized words.</td></tr>
+      <tr><td>F5</td><td>Load lexicon</td><td>On Android/iOS the bundled SQL is loaded into SQLite at first launch and read into memory once per session; the web build uses the same seed data in memory.</td></tr>
+      <tr><td>F6</td><td>Evaluate</td><td><code>dart test</code> runs the test narratives and writes a results CSV.</td></tr>
+    </table>
+    <h3>Behaviors added on top of the first draft</h3>
+    <ul>
+      <li>Unknown words are skipped and listed instead of rejecting the whole input; the recognized words are still shown.</li>
+      <li>Spelling variants and synonym forms are separate lexicon rows (no affix rules yet).</li>
+      <li>Mapping types are recorded on the combination rows and displayed as chips.</li>
+      <li>The How it works tab replays the PDA trace step by step.</li>
+      <li>Three builds share one codebase: Android APK, desktop web app, and a Windows CLI.</li>
+    </ul>
+    
+
+    <h2>Automata Design</h2>
+    <div class="pipeline">
+      <span class="box">raw input</span><span class="arrow">&rarr;</span>
+      <span class="box">Normalizer + Tokenizer</span><span class="arrow">&rarr;</span>
+      <span class="box">Moore DFA</span><span class="arrow">&rarr;</span>
+      <span class="box">PDA</span><span class="arrow">&rarr;</span>
+      <span class="box">Resolver</span><span class="arrow">&rarr;</span>
+      <span class="box">TranslationResult</span>
+    </div>
+    <p class="muted small">Failure exits: <code>UNKNOWN_WORD</code> (NOT RECOGNIZED),
+    <code>INVALID_STRUCTURE</code> (NOT RECOGNIZED), <code>NO_COMBINATION</code>,
+    <code>BLOCKED_IDIOM</code> and <code>TERM_PENDING</code> (ERROR).</p>
+
+    <h3>Moore DFA (word level)</h3>
+    <p>Every state has the same transitions, so the DFA is a dictionary lookup
+    from a normalized word to <code>(state, class, term)</code>. A word outside
+    the lexicon reaches <code>q&perp;</code> and emits &perp;.</p>
+    <p class="mono">M = (Q, &Sigma;, &Delta;, &delta;, &lambda;, q0)<br>
+    Q = {q0} &cup; {29 concept states} &cup; {q&perp;}<br>
+    &Sigma; = K &cup; {*} &nbsp;&nbsp; (K = lexicon keywords)<br>
+    &delta;(q, k) = concept state of k for every q &nbsp;&nbsp; &delta;(q, *) = q&perp;<br>
+    &lambda;(q0) = &epsilon; &nbsp; &lambda;(q&perp;) = &perp; &nbsp; &lambda;(q_concept) = (class, term)</p>
+
+    <h3>Pushdown automaton (phrase level)</h3>
+    <p class="mono">P = (Q, &Sigma;, &Gamma;, &delta;, q0, Z0, F)<br>
+    Q = {q0 READ, q1 CLOSE, q2 ACCEPT}<br>
+    &Gamma; = {Z0, mn, ms, ml, p}</p>
+    <table>
+      <tr><th style="width:34pt">Rule</th><th style="width:150pt">Transition</th><th>Meaning</th></tr>
+      <tr><td>R1</td><td class="mono">q0: m, X/mX &rarr; q0</td><td>Push a modifier</td></tr>
+      <tr><td>R2</td><td class="mono">q0: p, X/pX &rarr; q0</td><td>Push a pending predicate</td></tr>
+      <tr><td>R3</td><td class="mono">q0: f, X/X &rarr; q0</td><td>Ignore a function word (also in q1)</td></tr>
+      <tr><td>R4</td><td class="mono">q0: b, p/&epsilon; &rarr; q1</td><td>Pop the predicate and compose a term</td></tr>
+      <tr><td>R5</td><td class="mono">q0: s, X/X &rarr; q1</td><td>Record a self-contained symptom</td></tr>
+      <tr><td>R6</td><td class="mono">q1: &epsilon;, m/&epsilon; &rarr; q1</td><td>Pop a modifier and attach it to the clause</td></tr>
+      <tr><td>R7</td><td class="mono">q1: c, Z0/Z0 &rarr; q0</td><td>"and" starts a new clause</td></tr>
+      <tr><td>R8</td><td class="mono">q1: x, Z0/Z0 &rarr; q0</td><td>"but" (only when the stack is clear)</td></tr>
+      <tr><td>R9</td><td class="mono">q1: &epsilon;, Z0/Z0 &rarr; q2</td><td>End of input with a clear stack: accept</td></tr>
+    </table>
+    <p class="mono">Statement &rarr; Clause | Clause c Statement | Clause x Statement<br>
+    Clause &rarr; Mods Core &nbsp; Mods &rarr; &epsilon; | M Mods &nbsp; M &rarr; mn | ms | ml &nbsp; Core &rarr; p b | s</p>
+    <p>Rejections: a body part with no pending predicate, a predicate with no body part,
+    a symptom while a predicate is pending, a conjunction with a non-empty stack,
+    two symptoms in a row, and empty input.</p>
+
+    <h3>Resolver</h3>
+    <p>A clause key is <code>predicate+body</code> (e.g. <code>qPAIN+qHEAD</code>)
+    or a symptom concept (e.g. <code>qFEVER</code>). A missing row gives
+    <code>NO_COMBINATION</code>, a blocked row <code>BLOCKED_IDIOM</code>, and a
+    row without a confirmed term <code>TERM_PENDING</code>.</p>
+    
+
+    <h2>Implementation / Tech Stack</h2>
+    <table>
+      <tr><th style="width:90pt">Layer</th><th style="width:150pt">Choice</th><th>Notes</th></tr>
+      <tr><td>Language</td><td>Dart 3</td><td>Records for the DFA/PDA return types.</td></tr>
+      <tr><td>Engine</td><td>Pure Dart package (<code>engine/</code>)</td><td>No Flutter imports, no platform channels, no network. Entities, Normalizer, DFA, PDA, Resolver, pipeline and evaluation runner.</td></tr>
+      <tr><td>App</td><td>Flutter 3.50</td><td>One codebase for Android, iOS and web. No Android- or iOS-specific app code.</td></tr>
+      <tr><td>State</td><td>ChangeNotifier</td><td><code>TranslateController</code> holds the last <code>TranslationTrace</code>.</td></tr>
+      <tr><td>Database</td><td>SQLite (<code>sqflite</code>)</td><td>Only the app package touches the plugin, behind <code>LexiconRepository</code>. The SQL stays portable.</td></tr>
+      <tr><td>Data</td><td><code>db/*.sql</code></td><td>Single source of truth; copied to app assets and embedded for web/CLI builds.</td></tr>
+      <tr><td>Tests</td><td><code>dart test</code> / <code>flutter test</code></td><td>Engine unit tests, evaluation cases, widget tests.</td></tr>
+      <tr><td>Builds</td><td>APK, web, Windows CLI</td><td><code>flutter build apk</code>, <code>flutter build web</code>, <code>dart compile exe</code>.</td></tr>
+      <tr><td>Version control</td><td>GitHub</td><td><code>github.com/sodacan15/LingGaling</code></td></tr>
+    </table>
+    
+
+    <h2>UI/UX Elements</h2>
+    <h3>Palette (dark follows the system)</h3>
+    <table>
+      <tr><th style="width:80pt">Token</th><th style="width:130pt">Dark</th><th style="width:130pt">Light</th></tr>
+      <tr><td>bg</td><td><span class='swatch' style='background:#0C0827'></span>#0C0827</td><td><span class='swatch' style='background:#F3F6FA'></span>#F3F6FA</td></tr><tr><td>surface</td><td><span class='swatch' style='background:#14194D'></span>#14194D</td><td><span class='swatch' style='background:#FFFFFF'></span>#FFFFFF</td></tr><tr><td>surfaceHigh</td><td><span class='swatch' style='background:#25387A'></span>#25387A</td><td><span class='swatch' style='background:#E6ECF6'></span>#E6ECF6</td></tr><tr><td>text</td><td><span class='swatch' style='background:#EEF0FF'></span>#EEF0FF</td><td><span class='swatch' style='background:#14194D'></span>#14194D</td></tr><tr><td>textMuted</td><td><span class='swatch' style='background:#B9BCE8'></span>#B9BCE8</td><td><span class='swatch' style='background:#4A4F85'></span>#4A4F85</td></tr><tr><td>primary</td><td><span class='swatch' style='background:#4FBDC3'></span>#4FBDC3</td><td><span class='swatch' style='background:#0E7C74'></span>#0E7C74</td></tr><tr><td>accent</td><td><span class='swatch' style='background:#A9A3F0'></span>#A9A3F0</td><td><span class='swatch' style='background:#4B43A8'></span>#4B43A8</td></tr><tr><td>success</td><td><span class='swatch' style='background:#21EA96'></span>#21EA96</td><td><span class='swatch' style='background:#13795B'></span>#13795B</td></tr><tr><td>warning</td><td><span class='swatch' style='background:#E8B07A'></span>#E8B07A</td><td><span class='swatch' style='background:#8A4B1F'></span>#8A4B1F</td></tr><tr><td>error</td><td><span class='swatch' style='background:#F29BB8'></span>#F29BB8</td><td><span class='swatch' style='background:#A3294F'></span>#A3294F</td></tr><tr><td>outline</td><td><span class='swatch' style='background:#7F87D9'></span>#7F87D9</td><td><span class='swatch' style='background:#6B73A8'></span>#6B73A8</td></tr><tr><td>header</td><td><span class='swatch' style='background:#0C0827'></span>#0C0827 to #25387A</td><td><span class='swatch' style='background:#14194D'></span>#14194D to #0E7C74</td></tr>
+    </table>
+    <p class="small muted">The design bible prints the dark text token as <code>#EEOFF</code>;
+    that is a typo for <code>#EEF0FF</code>, which is what the app uses.</p>
+
+    <h3>Typography</h3>
+    <ul>
+      <li><b>Inter</b> for UI text: title 22/28 semibold, body 16/24, label 14/20 medium, caption 12/16.</li>
+      <li><b>Source Serif 4</b> for the Ilocano input (20/28) and result terms (28/36 semibold).</li>
+      <li>Monospace 13/20 for the technical trace.</li>
+    </ul>
+
+    <h3>Shape, space and motion</h3>
+    <ul>
+      <li>Pills for chips and segmented controls, 24 dp cards, 28 dp input, 48 dp touch targets.</li>
+      <li>8 dp grid: 4, 8, 12, 16, 20, 24, 32.</li>
+      <li>Motion 100/200/300/500 ms, easeOutCubic in, easeInCubic out, easeInOutCubic for movement. No bounce, shake or flashing.</li>
+    </ul>
+
+    <h3>Components</h3>
+    <ul>
+      <li><b>Header</b>: gradient bar with the logo badge, "LingGaling" and "Ilocano to medical terms".</li>
+      <li><b>Input card</b>: serif text field with a floating label.</li>
+      <li><b>Translate button</b>: full-width primary pill.</li>
+      <li><b>Result / How it works</b> and <b>Plain / Technical</b>: segmented pills.</li>
+      <li><b>Status cards</b>: Translated (check), Not recognized (help), Error (error) with serif terms and chips (Negated, Severe/Mild, Exact/Synonym/Broader/Mapping pending).</li>
+      <li><b>Trace stepper</b>: prev / play / next, token chips, and Token / Rule / State / Stack details.</li>
+      <li><b>Footer</b>: "For decision support only. Not a diagnosis."</li>
+    </ul>
+    <p>The layout is phone-first with a 560 dp maximum content width, so the same
+    screen works on mobile and on desktop web.</p>
+    
+
+    <h2>Screenshots of Functions</h2>
+    <img class="shot" src="assets/screen_main.jpg" alt="Main screen">
+    <p class="caption">Main screen: Ilocano input, Translate, Result / How it works.</p>
+    <img class="shot" src="assets/screen_translated.jpg" alt="Translated">
+    <p class="caption">Translated: fever (negated, exact) and cephalalgia (severe, synonym).</p>
+    <img class="shot" src="assets/screen_not_recognized.jpg" alt="Not recognized">
+    <p class="caption">Not recognized: invalid structure; recognized and ignored words are listed.</p>
+    <img class="shot" src="assets/screen_error.jpg" alt="Error">
+    <p class="caption">Error: napudot ti ulo is a blocked idiom.</p>
+    <img class="shot" src="assets/screen_how_plain.jpg" alt="How it works, plain">
+    <p class="caption">How it works, plain: the four pipeline stages.</p>
+    <img class="shot" src="assets/screen_how_technical.jpg" alt="How it works, technical">
+    <p class="caption">How it works, technical: PDA step details (rule, state, stack).</p>
+    
+</body></html>

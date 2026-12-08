@@ -1,7 +1,7 @@
 case_id,round,narrative,expected_status,expected_clauses
 C01,1,"Awan ti gurigor, ngem nakaro a sakit ti ulok",accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":true,""severity"":null},{""term"":""cephalalgia"",""mapping_type"":""synonym"",""negated"":false,""severity"":""severe""}]"
-C02,1,sakit ti buksit,error,[]
-C03,1,sakit ti tian,error,[]
+C02,1,sakit ti buksit,accepted,"[{""term"":""abdominal pain"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
+C03,1,sakit ti tian,accepted,"[{""term"":""abdominal pain"",""mapping_type"":""exact"",""negated"":false,""severity"":null}]"
 C04,1,nakaro nga gurigor,accepted,"[{""term"":""fever"",""mapping_type"":""exact"",""negated"":false,""severity"":""severe""}]"
 C05,1,napudot ti ulo,error,[]
 C06,1,panagsakit ti ulo,not_recognized,[]

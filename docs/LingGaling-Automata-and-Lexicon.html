@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LingGaling Automata and Lexicon</title><style>
+@page { size: A4; margin: 15mm 14mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #1B1F3B; font-size: 10.2pt;
+       line-height: 1.5; margin: 0; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: #0C2A5A; }
+h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6pt; }
+h2 { font-size: 15.5pt; margin: 20pt 0 7pt; padding-bottom: 3pt;
+     border-bottom: 2pt solid #1F9E80; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #14194D; page-break-after: avoid; }
+p { margin: 4pt 0 7pt; }
+ul, ol { margin: 3pt 0 8pt 16pt; padding: 0; }
+li { margin: 2pt 0; }
+a { color: #0E7C74; text-decoration: none; }
+.muted { color: #5A6480; }
+.small { font-size: 8.6pt; }
+.c { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; text-align: center; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+             background: #F0F3F9; padding: 0 2pt; border-radius: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 7pt 0 12pt; font-size: 8.8pt; }
+th { background: #14194D; color: #fff; text-align: left; padding: 4pt 5pt;
+     font-weight: 600; }
+td { border-bottom: 0.5pt solid #C9CEDE; padding: 3.2pt 5pt; vertical-align: top; }
+tr:nth-child(even) td { background: #F2F5FA; }
+.callout { border-left: 3pt solid #1F9E80; background: #EDF7F4; padding: 7pt 10pt;
+           margin: 9pt 0; border-radius: 0 4pt 4pt 0; }
+.warn { border-left-color: #B26A1B; background: #FBF3E9; }
+.cover { text-align: center; padding-top: 30mm; page-break-after: always; }
+.cover .logo { width: 118pt; border-radius: 18pt; }
+.cover .lede { font-family: Georgia, serif; font-size: 15pt; color: #0E7C74;
+               margin: 4pt 0 14pt; }
+.cover .meta { font-size: 9.5pt; color: #5A6480; }
+.contents { margin-top: 20pt; text-align: left; display: inline-block; }
+.intro { max-width: 430pt; margin: 18pt auto 0; text-align: left; }
+.intro h3 { margin-top: 0; }
+.contents td { border: none; background: none !important; padding: 1.5pt 8pt; }
+.pill { display: inline-block; border: 0.8pt solid #1F9E80; color: #0E7C74;
+        border-radius: 8pt; padding: 0 5pt; font-size: 7.8pt; margin: 0 2pt 2pt 0; }
+.pill.warn { border-color: #B26A1B; color: #8A4B1F; }
+.pill.err { border-color: #A3294F; color: #A3294F; }
+.shot { width: 58%; display: block; margin: 6pt auto 2pt; border: 0.8pt solid #D5DAE6;
+        border-radius: 5pt; }
+.caption { text-align: center; font-size: 8.6pt; color: #5A6480; margin: 0 0 12pt; }
+.kv { font-size: 8.8pt; }
+.kv td { border: none; background: none !important; padding: 1.5pt 6pt 1.5pt 0; }
+.kv td:first-child { color: #5A6480; width: 74pt; }
+.section { page-break-before: always; }
+svg { width: 100%; height: auto; margin: 6pt 0 10pt; }
+.swatch { display: inline-block; width: 9pt; height: 9pt; border-radius: 2pt;
+          border: 0.5pt solid #888; vertical-align: -1pt; margin-right: 3pt; }
+.pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 4pt;
+            margin: 8pt 0 10pt; }
+.pipeline .box { border: 0.8pt solid #33415C; border-radius: 5pt; padding: 4pt 7pt;
+                 font-size: 8.8pt; background: #fff; }
+.pipeline .arrow { color: #1F9E80; font-weight: 700; }
+</style></head>
+<body>
+<section class="cover">
+  <img class="logo" src="assets/logo.png" alt="LingGaling logo">
+  <h1>LingGaling Automata and Lexicon</h1>
+  <p class="lede">Formal machines, words and annotations</p>
+  <p class="meta">PDF 2 of the documentation set &middot; Draft v0.2 &middot; December 8, 2026</p>
+  <p class="meta">COSC 302 Automata and Language Theory &middot; BSCS 3-5 &middot; PUP Sta. Mesa</p>
+</section>
+
+<h2>Full Automata Diagram</h2>
+<h3>Word level: Moore DFA</h3>
+
+<svg viewBox="0 0 700 205" xmlns="http://www.w3.org/2000/svg"
+     font-family="Segoe UI, Arial" font-size="12">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#33415C"/>
+    </marker>
+  </defs>
+  <rect x="10" y="70" width="120" height="44" rx="8" fill="#E8F5F2" stroke="#1F9E80"/>
+  <text x="70" y="97" text-anchor="middle" font-weight="600">word w</text>
+  <line x1="130" y1="92" x2="214" y2="92" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="220" y="62" width="150" height="60" rx="8" fill="#FFFFFF" stroke="#33415C"/>
+  <text x="295" y="87" text-anchor="middle">w in lexicon K?</text>
+  <text x="295" y="105" text-anchor="middle" fill="#5A6480" font-size="10.5">dictionary lookup</text>
+  <line x1="370" y1="80" x2="440" y2="45" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="394" y="54" fill="#1F9E80" font-weight="600">yes</text>
+  <rect x="445" y="16" width="240" height="54" rx="8" fill="#E8F5F2" stroke="#1F9E80"/>
+  <text x="565" y="38" text-anchor="middle">q_concept (Moore state)</text>
+  <text x="565" y="56" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5">lambda = (class, term)</text>
+  <line x1="370" y1="104" x2="440" y2="139" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="394" y="138" fill="#A3294F" font-weight="600">no</text>
+  <rect x="445" y="112" width="240" height="54" rx="8" fill="#FDEEF3" stroke="#A3294F"/>
+  <text x="565" y="134" text-anchor="middle">q_bottom</text>
+  <text x="565" y="152" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5">lambda = bottom (UNKNOWN_WORD)</text>
+  <text x="10" y="193" fill="#5A6480" font-size="10.5">Every state has the same transitions, so the DFA is a word -&gt; (state, class, term) dictionary.</text>
+</svg>
+
+<h3>Phrase level: pushdown automaton</h3>
+
+<svg viewBox="0 0 700 265" xmlns="http://www.w3.org/2000/svg"
+     font-family="Segoe UI, Arial" font-size="12">
+  <defs>
+    <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#33415C"/>
+    </marker>
+  </defs>
+  <circle cx="95" cy="140" r="34" fill="#FFFFFF" stroke="#33415C" stroke-width="1.5"/>
+  <text x="95" y="145" text-anchor="middle" font-weight="600">q0</text>
+  <text x="95" y="190" text-anchor="middle" font-size="10.5" fill="#5A6480">READ</text>
+  <path d="M 70 111 C 48 68, 142 68, 120 111" fill="none" stroke="#33415C"
+        stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="95" y="58" text-anchor="middle" font-size="10.5">R1 m &#183; R2 p &#183; R3 f</text>
+
+  <line x1="129" y1="140" x2="261" y2="140" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="195" y="130" text-anchor="middle" font-size="10.5">R4 b, p/&#949; &#183; R5 s</text>
+
+  <circle cx="305" cy="140" r="34" fill="#FFFFFF" stroke="#33415C" stroke-width="1.5"/>
+  <text x="305" y="145" text-anchor="middle" font-weight="600">q1</text>
+  <text x="305" y="190" text-anchor="middle" font-size="10.5" fill="#5A6480">CLOSE</text>
+  <path d="M 280 111 C 258 68, 352 68, 330 111" fill="none" stroke="#33415C"
+        stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="305" y="58" text-anchor="middle" font-size="10.5">R6 &#949;, m/&#949;</text>
+
+  <line x1="339" y1="140" x2="471" y2="140" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="405" y="130" text-anchor="middle" font-size="10.5">R9 &#949;, Z0/Z0</text>
+
+  <circle cx="515" cy="140" r="34" fill="#FFFFFF" stroke="#33415C" stroke-width="1.5"/>
+  <circle cx="515" cy="140" r="29" fill="none" stroke="#33415C" stroke-width="1.5"/>
+  <text x="515" y="145" text-anchor="middle" font-weight="600">q2</text>
+  <text x="515" y="190" text-anchor="middle" font-size="10.5" fill="#5A6480">ACCEPT</text>
+
+  <path d="M 305 174 C 305 232, 95 232, 95 174" fill="none" stroke="#33415C"
+        stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="200" y="248" text-anchor="middle" font-size="10.5">R7 c, Z0/Z0 &#183; R8 x, Z0/Z0</text>
+</svg>
+
+<p>The DFA reads one word at a time and emits one <code>(class, term)</code>
+token. The PDA then reads the token classes and uses its stack for pending
+modifiers and predicates. The Resolver turns accepted clauses into medical
+terms.</p>
+
+<h2>List of Words Used and Annotations</h2>
+<p>All rows come directly from <code>db/*.sql</code> (29 concepts,
+111 surface forms, 22 combination rows). Class legend:
+<b>b</b> body part &middot; <b>p</b> predicate (pain, hot) &middot; <b>s</b> self-contained symptom &middot; <b>mn</b> negation &middot; <b>ms</b> severe &middot; <b>ml</b> mild &middot; <b>f</b> function word (skipped) &middot; <b>c</b> and &middot; <b>x</b> but / because.</p>
+<table>
+  <tr><th style="width:58pt">Concept</th><th style="width:20pt">Cls</th>
+      <th style="width:70pt">DFA term</th><th style="width:150pt">Surface forms</th>
+      <th style="width:95pt">Combination</th><th>Annotation</th></tr>
+<tr><td><b>qHEAD</b></td><td class='c'>b</td><td>head</td><td>ulo, ulok, uloko, ulom, ulona, uloda, ulomo</td><td>qPAIN+qHEAD &rarr; cephalalgia (synonym)<br>qHOT+qHEAD &rarr; blocked</td><td class='small'>Proposal entry. Head gloss inferred from headache usage.</td></tr>
+<tr><td><b>qABD</b></td><td class='c'>b</td><td>abdomen</td><td>buksit, buksitko, buksitna, buksitda, tian, tiak, tiam, tiana, tianda</td><td>qPAIN+qABD &rarr; abdominal pain (exact)</td><td class='small'>Proposal entry. Sources say belly/stomach; abdomen is the output term.</td></tr>
+<tr><td><b>qBODY</b></td><td class='c'>b</td><td>body</td><td>bagi, bagik, bagiko, bagim, bagina, bagida, bagbagi</td><td>qPAIN+qBODY &rarr; term pending<br>qHOT+qBODY &rarr; fever (synonym)</td><td class='small'>Proposal entry. Also means share or portion.</td></tr>
+<tr><td><b>qPAIN</b></td><td class='c'>p</td><td>pain</td><td>sakit, nasakit, nasaksakit, agsakit, masakit</td><td>qPAIN+qHEAD &rarr; cephalalgia (synonym)<br>qPAIN+qABD &rarr; abdominal pain (exact)<br>qPAIN+qBODY &rarr; term pending<br>qPAIN+qJOINT &rarr; arthralgia (synonym)<br>qPAIN+qMUSCLE &rarr; myalgia (synonym)</td><td class='small'>Proposal entry. Also sickness/illness; pain when na- is added.</td></tr>
+<tr><td><b>qHOT</b></td><td class='c'>p</td><td>elevated temperature</td><td>napudot, nagpudot</td><td>qHOT+qBODY &rarr; fever (synonym)<br>qHOT+qHEAD &rarr; blocked</td><td class='small'>Proposal entry. napudot ti ulo (hot-tempered) is a blocked idiom.</td></tr>
+<tr><td><b>qFEVER</b></td><td class='c'>s</td><td>fever / pyrexia</td><td>gurigor, aggurigor, naggurigor, gurigorko, gurigorna, gurigorda</td><td>fever (exact)</td><td class='small'>Proposal entry, best supported.</td></tr>
+<tr><td><b>qCOUGH</b></td><td class='c'>s</td><td>cough</td><td>uyek, aguyek, panagguyek, uyekko, uyekmo, uyekna, uyekda</td><td>cough (exact)</td><td class='small'>Proposal entry. ubbo was dropped (Tagalog loan); uyek only.</td></tr>
+<tr><td><b>qNEG</b></td><td class='c'>mn</td><td>negation</td><td>awan, awanen, awan pay, saan, saanak, saanda, haan, diak, saanen, dida, dikayo, haanen, saannen, diakon, saanpay, haanpay</td><td><span class=muted>-</span></td><td class='small'>Proposal entry. Includes unverified spellings from the annotations.</td></tr>
+<tr><td><b>qSEV</b></td><td class='c'>ms</td><td>severe</td><td>nakaro, nakakaro, unay, nadagsen</td><td><span class=muted>-</span></td><td class='small'>Proposal entry. nadagsen confirmed by Verifier 2; unay follows the word.</td></tr>
+<tr><td><b>qMILD</b></td><td class='c'>ml</td><td>mild</td><td>bassit, bassit laeng, nalaka</td><td><span class=muted>-</span></td><td class='small'>Proposal entry. bassit = small/few; &#x27;mild&#x27; is a group inference.</td></tr>
+<tr><td><b>qFUNC</b></td><td class='c'>f</td><td>(ignored)</td><td>ti, a, nga, iti, ni, dagiti, diay</td><td><span class=muted>-</span></td><td class='small'>Proposal entry. Never an unknown word.</td></tr>
+<tr><td><b>qAND</b></td><td class='c'>c</td><td>and</td><td>ken</td><td><span class=muted>-</span></td><td class='small'>Proposal entry. wenno (or) is deliberately not mapped here.</td></tr>
+<tr><td><b>qBUT</b></td><td class='c'>x</td><td>but</td><td>ngem, nupay kasta</td><td><span class=muted>-</span></td><td class='small'>Proposal entry.</td></tr>
+<tr><td><b>qCONJ</b></td><td class='c'>x</td><td>because</td><td>ngamin</td><td><span class=muted>-</span></td><td class='small'>Verified word, class open; default x. Behaves like &#x27;but&#x27;.</td></tr>
+<tr><td><b>qCOLD</b></td><td class='c'>s</td><td>runny nose / nasal mucus</td><td>panateng</td><td>runny nose (synonym)</td><td class='small'>Proposed entry.</td></tr>
+<tr><td><b>qCHILL</b></td><td class='c'>s</td><td>chills</td><td>panaglamiis, nalamiis, naglamiis, nagliamis, panagliamis, ginaw, agtigerger</td><td>chills (exact)</td><td class='small'>Proposed entry. Includes the panagliamis spelling from source C2.</td></tr>
+<tr><td><b>qRASH</b></td><td class='c'>s</td><td>rash</td><td>panagpantal, pantal, nagpantal</td><td>rash (exact)</td><td class='small'>Proposed entry.</td></tr>
+<tr><td><b>qVOMIT</b></td><td class='c'>s</td><td>vomiting</td><td>panagsarwa, panagbakwar, agsarua, panagsarua</td><td>vomiting (exact)</td><td class='small'>Annotated working document v1, verifier glosses (panagsarwa, panagbakwar).</td></tr>
+<tr><td><b>qDIARRHEA</b></td><td class='c'>s</td><td>diarrhea</td><td>panagtakki, agburis, buris</td><td>diarrhea (exact)</td><td class='small'>Annotated working document v1, verifier glosses; takki confirmed in the dictionary.</td></tr>
+<tr><td><b>qWEAKNESS</b></td><td class='c'>s</td><td>weakness</td><td>panagkakapsut, agkapsot, kapsot</td><td>weakness (synonym)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qFATIGUE</b></td><td class='c'>s</td><td>fatigue</td><td>nalaka a pannakabannog</td><td>fatigue (broader)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qBLEEDGUMS</b></td><td class='c'>s</td><td>bleeding gums</td><td>panagdara ti gugot</td><td>bleeding gums (exact)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qNOSEBLEED</b></td><td class='c'>s</td><td>nose bleeding</td><td>panagdaringungo</td><td>nose bleeding (exact)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qJOINT</b></td><td class='c'>b</td><td>joints</td><td>nagsusuupan, susuop</td><td>qPAIN+qJOINT &rarr; arthralgia (synonym)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qMUSCLE</b></td><td class='c'>b</td><td>muscle</td><td>piskel, masel</td><td>qPAIN+qMUSCLE &rarr; myalgia (synonym)</td><td class='small'>Annotated working document v1, verifier gloss. piskel is Ilocano; masel is borrowed.</td></tr>
+<tr><td><b>qDRYCOUGH</b></td><td class='c'>s</td><td>dry cough</td><td>namaga nga uyek</td><td>dry cough (exact)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qJAUNDICE</b></td><td class='c'>s</td><td>jaundice</td><td>panagduyaw ti mata ken kudil</td><td>jaundice (exact)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qREDEYE</b></td><td class='c'>s</td><td>eye redness</td><td>nalabaga a mata</td><td>eye redness (synonym)</td><td class='small'>Annotated working document v1, verifier gloss.</td></tr>
+<tr><td><b>qDYSPNEA</b></td><td class='c'>s</td><td>difficulty breathing</td><td>narigat a panaganges, nairut a panaganges, marigatan nga aganges</td><td>difficulty breathing (exact)</td><td class='small'>Annotated working document v1, section 4.2, verifier glosses.</td></tr>
+</table>
+<div class="callout warn">
+  <b>Status note.</b> The annotated working document (v1, Nov 29 2026) says no
+  entry has been checked by a native Ilocano speaker yet, and the combined
+  terms and mapping types are still open decisions for the group. Entries with
+  no confirmed term are stored as NULL and resolve to <code>TERM_PENDING</code>.
+</div>
+
+<h2>Suggested New Functions</h2>
+<table>
+  <tr><th style="width:190pt">Suggestion</th><th style="width:70pt">Status</th><th>Notes</th></tr>
+  <tr><td>Collect and save user input for later usage</td><td><span class="pill warn">TODO</span></td>
+      <td>No input history or persistence yet; the app keeps only the latest result in memory.</td></tr>
+  <tr><td>Make it a functional standalone app</td><td><span class="pill">Done</span></td>
+      <td>Android APK, Windows CLI executable and a desktop web build, all from the same codebase.</td></tr>
+  <tr><td>Add reusability, recording and such</td><td><span class="pill warn">Partial</span></td>
+      <td>The engine is a reusable pure-Dart package used by the app, the CLI and the tests. Recording/history is not implemented.</td></tr>
+  <tr><td>Automaton tracking mode that lets users see their input move in the automata</td>
+      <td><span class="pill">Done</span></td>
+      <td>The How it works tab replays the PDA trace with rule, state and stack, plus the DFA tokens.</td></tr>
+</table>
+
+<h2>After Doing: Push to GitHub</h2>
+<p>Documentation and build artifacts are pushed to
+<code>github.com/sodacan15/LingGaling</code> (branch <code>main</code>) with a
+descriptive commit message. The repository contains the engine, the Flutter
+app, the evaluation cases and a <code>dist/</code> folder with the APK, the web
+bundle and the CLI executable.</p>
+
+</body></html>

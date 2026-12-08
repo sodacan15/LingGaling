@@ -22,7 +22,7 @@ INSERT INTO combination (predicate_concept, body_concept, symptom_concept, statu
 VALUES ('qPAIN', 'qHEAD', NULL, 'term', 'cephalalgia', 'synonym', 'Proposal worked example; cephalalgia = headache');
 
 INSERT INTO combination (predicate_concept, body_concept, symptom_concept, status, term, mapping_type, note)
-VALUES ('qPAIN', 'qABD', NULL, 'term', NULL, NULL, 'Verifiers: sakit ti buksit');
+VALUES ('qPAIN', 'qABD', NULL, 'term', 'abdominal pain', 'exact', 'Verifiers: sakit ti buksit / sakit ti tian (stomach ache)');
 
 INSERT INTO combination (predicate_concept, body_concept, symptom_concept, status, term, mapping_type, note)
 VALUES ('qPAIN', 'qBODY', NULL, 'term', NULL, NULL, 'Verifier rule: sakit + body part = pain');

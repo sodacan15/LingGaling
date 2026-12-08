@@ -126,7 +126,7 @@ Lexicon buildSeedLexicon() {
       CombinationRow(null, null, 'qCHILL', 'term', 'chills', 'exact'),
       CombinationRow(null, null, 'qRASH', 'term', 'rash', 'exact'),
       CombinationRow('qPAIN', 'qHEAD', null, 'term', 'cephalalgia', 'synonym'),
-      CombinationRow('qPAIN', 'qABD', null, 'term', null, null),
+      CombinationRow('qPAIN', 'qABD', null, 'term', 'abdominal pain', 'exact'),
       CombinationRow('qPAIN', 'qBODY', null, 'term', null, null),
       CombinationRow('qHOT', 'qBODY', null, 'term', 'fever', 'synonym'),
       CombinationRow('qHOT', 'qHEAD', null, 'blocked', null, null),
