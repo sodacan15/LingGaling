@@ -17,7 +17,7 @@ class TranslateController extends ChangeNotifier {
   List<HistoryEntry> _history = <HistoryEntry>[];
 
   TranslateController(this.lexicon, {HistoryStore? historyStore})
-      : historyStore = historyStore ?? InMemoryHistoryStore();
+    : historyStore = historyStore ?? InMemoryHistoryStore();
 
   TranslationTrace? get trace => _trace;
 
@@ -44,6 +44,11 @@ class TranslateController extends ChangeNotifier {
   Future<void> clearHistory() async {
     _history = <HistoryEntry>[];
     await historyStore.save(_history);
+    notifyListeners();
+  }
+
+  void clear() {
+    _trace = null;
     notifyListeners();
   }
 

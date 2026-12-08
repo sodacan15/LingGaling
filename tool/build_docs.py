@@ -525,7 +525,7 @@ def build_doc1(concepts, entries, combos):
     <ul>
       <li><b>Start</b>: the mark, "LingGaling", "Ilocano to medical terms", "v1.0 draft", a Start button, and "Works offline. Inputs stay on your device." The launch motion draws the leaf, then the pulse, fades the name in and raises the button.</li>
       <li><b>Settings</b>: Appearance (System / Light / Dark), Text size (100 to 200%), Reduce motion, and About ("Works offline. Inputs stay on your device." / "Not a diagnosis"). Settings persist on the device.</li>
-      <li><b>Translate</b>: input, result, history and the automaton tracking mode.</li>
+      <li><b>Translate</b>: the header has the menu, the mark and "LingGaling"; the Result card sits on top with a copy icon, then the Ilocano input card, then the action row (Clear / How it works / Translate) and the footer. The drawer holds Automata, Notebook, Settings, About and Back. How it works is a mode with Result / How it works, Plain / Technical, the stage cards and the step player.</li>
       <li><b>Automaton view</b> (Settings): Standard shows the pipeline stage cards; Train station draws the same trace as a metro map - the input as the main line, the waiting stack as a branch line, a rejected route as a closed dashed line, and a train at the current station. Tapping a station jumps to that step.</li>
       <li><b>Notebook</b> (Settings): show or hide the recent inputs.</li>
     </ul>

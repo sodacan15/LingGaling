@@ -11,17 +11,15 @@ import '../widgets/linggaling_logo.dart';
 import '../widgets/pill_chip.dart';
 import '../widgets/segmented_pill.dart';
 import 'how_it_works_view.dart';
+import 'settings_screen.dart';
 
-/// The single Flutter screen (design guide 11.2, styled from the design bible).
+/// The main screen: result, input and actions, plus a drawer and the
+/// How it works mode (design bible, "Main result" and "How it works").
 class TranslateScreen extends StatefulWidget {
   final TranslateController controller;
   final SettingsController? settings;
 
-  const TranslateScreen({
-    super.key,
-    required this.controller,
-    this.settings,
-  });
+  const TranslateScreen({super.key, required this.controller, this.settings});
 
   @override
   State<TranslateScreen> createState() => _TranslateScreenState();
@@ -29,113 +27,166 @@ class TranslateScreen extends StatefulWidget {
 
 class _TranslateScreenState extends State<TranslateScreen> {
   final TextEditingController _input = TextEditingController();
+  final ScrollController _scroll = ScrollController();
   var _tab = 0; // 0 = Result, 1 = How it works
 
   @override
   void dispose() {
     _input.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
-  void _onTranslate() => widget.controller.translate(_input.text);
+  void _translate() => widget.controller.translate(_input.text);
+
+  void _clear() {
+    _input.clear();
+    widget.controller.clear();
+  }
+
+  void _openSettings() {
+    final settings = widget.settings;
+    if (settings == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(controller: settings),
+      ),
+    );
+  }
+
+  void _openAutomata() => setState(() => _tab = 1);
+
+  void _openNotebook() {
+    if (!_scroll.hasClients) return;
+    _scroll.animateTo(
+      _scroll.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _openAbout() {
+    showAboutDialog(
+      context: context,
+      applicationName: 'LingGaling',
+      applicationVersion: 'v1.0 draft',
+      applicationIcon: LingGalingLogo(
+        size: 40,
+        onDark: Theme.of(context).brightness == Brightness.dark,
+      ),
+      children: <Widget>[
+        const Text(
+          'Works offline. Inputs stay on your device. Not a diagnosis.',
+        ),
+      ],
+    );
+  }
+
+  void _closeDrawer() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
+    final appSettings = widget.settings?.settings;
+    final trainMode = appSettings?.traceStyle == TraceStyle.train;
+    final showNotebook = appSettings?.showNotebook ?? true;
 
     return Scaffold(
+      drawer: _AppDrawer(
+        onAutomata: () {
+          _closeDrawer();
+          _openAutomata();
+        },
+        onNotebook: () {
+          _closeDrawer();
+          _openNotebook();
+        },
+        onSettings: widget.settings == null
+            ? null
+            : () {
+                _closeDrawer();
+                _openSettings();
+              },
+        onAbout: () {
+          _closeDrawer();
+          _openAbout();
+        },
+        onBack: () => Navigator.of(context).popUntil((route) => route.isFirst),
+      ),
       body: SafeArea(
         bottom: false,
         child: Column(
           children: <Widget>[
             const _Header(),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        _InputCard(
-                          controller: _input,
-                          onSubmitted: (_) => _onTranslate(),
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          height: 56,
-                          child: FilledButton(
-                            onPressed: _onTranslate,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.bg,
-                              shape: const StadiumBorder(),
-                              textStyle: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            child: const Text('Translate'),
+                        if (_tab == 1) ...<Widget>[
+                          SegmentedPill<int>(
+                            options: const <(int, String)>[
+                              (0, 'Result'),
+                              (1, 'How it works'),
+                            ],
+                            selected: _tab,
+                            onChanged: (value) => setState(() => _tab = value),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        Expanded(
+                          child: AnimatedBuilder(
+                            animation: widget.controller,
+                            builder: (context, _) {
+                              if (_tab == 0) {
+                                return _ResultArea(
+                                  controller: widget.controller,
+                                  scrollController: _scroll,
+                                  showNotebook: showNotebook,
+                                  onSelect: (entry) {
+                                    _input.text = entry.input;
+                                    widget.controller.reuse(entry);
+                                  },
+                                );
+                              }
+                              final trace = widget.controller.trace;
+                              if (trace == null) {
+                                return Align(
+                                  alignment: Alignment.topCenter,
+                                  child: Text(
+                                    'Translate something first to see the '
+                                    'steps.',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                );
+                              }
+                              return SingleChildScrollView(
+                                child: HowItWorksView(
+                                  trace: trace,
+                                  trainMode: trainMode,
+                                ),
+                              );
+                            },
                           ),
                         ),
-                        const SizedBox(height: 20),
-                        SegmentedPill<int>(
-                          options: const <(int, String)>[
-                            (0, 'Result'),
-                            (1, 'How it works'),
-                          ],
-                          selected: _tab,
-                          onChanged: (value) => setState(() => _tab = value),
+                        const SizedBox(height: 12),
+                        _InputCard(
+                          controller: _input,
+                          onSubmitted: (_) => _translate(),
                         ),
-                        const SizedBox(height: 16),
-                        AnimatedBuilder(
-                          animation: widget.controller,
-                          builder: (context, _) {
-                            final trace = widget.controller.trace;
-                            final Widget panel;
-                            if (_tab == 0) {
-                              panel = _ResultPanel(result: trace?.result);
-                            } else if (trace == null) {
-                              panel = const _PlaceholderCard(
-                                text: 'Translate something first to see the '
-                                    'steps.',
-                              );
-                            } else {
-                              panel = HowItWorksView(
-                                trace: trace,
-                                trainMode:
-                                    widget.settings?.settings.traceStyle ==
-                                        TraceStyle.train,
-                              );
-                            }
-                            final history = widget.controller.history;
-                            final showNotebook =
-                                widget.settings?.settings.showNotebook ?? true;
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                panel,
-                                if (history.isNotEmpty &&
-                                    showNotebook) ...<Widget>[
-                                  const SizedBox(height: 16),
-                                  _RecentSection(
-                                    entries: history,
-                                    onSelected: (entry) {
-                                      _input.text = entry.input;
-                                      widget.controller.reuse(entry);
-                                    },
-                                    onClear: widget.controller.clearHistory,
-                                  ),
-                                ],
-                              ],
-                            );
-                          },
+                        const SizedBox(height: 12),
+                        _ActionRow(
+                          onClear: _clear,
+                          onHowItWorks: _openAutomata,
+                          onTranslate: _translate,
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 8),
                         Text(
                           'For decision support only. Not a diagnosis.',
-                          textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -157,10 +208,11 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final logo = const LingGalingLogo(size: 28, onDark: true);
 
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -173,34 +225,178 @@ class _Header extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Row(
             children: <Widget>[
-              const LingGalingLogo(size: 44, onDark: true),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const Text(
-                    'LingGaling',
-                    style: TextStyle(
-                      fontSize: 22,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                  Text(
-                    'Ilocano to medical terms',
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.4,
-                      color: Colors.white.withValues(alpha: 0.75),
-                    ),
-                  ),
-                ],
+              Builder(
+                builder: (context) => IconButton(
+                  tooltip: 'Menu',
+                  onPressed: () => Scaffold.of(context).openDrawer(),
+                  icon: const Icon(Icons.menu, color: Colors.white),
+                ),
+              ),
+              reduceMotion ? logo : Hero(tag: 'app-logo', child: logo),
+              const SizedBox(width: 8),
+              const Text(
+                'LingGaling',
+                style: TextStyle(
+                  fontSize: 20,
+                  height: 28 / 20,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AppDrawer extends StatelessWidget {
+  final VoidCallback onAutomata;
+  final VoidCallback onNotebook;
+  final VoidCallback? onSettings;
+  final VoidCallback onAbout;
+  final VoidCallback onBack;
+
+  const _AppDrawer({
+    required this.onAutomata,
+    required this.onNotebook,
+    required this.onSettings,
+    required this.onAbout,
+    required this.onBack,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Drawer(
+      backgroundColor: colors.surface,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+              child: Row(
+                children: <Widget>[
+                  LingGalingLogo(
+                    size: 26,
+                    onDark: Theme.of(context).brightness == Brightness.dark,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'LingGaling',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: colors.text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _DrawerItem(
+              icon: Icons.account_tree_outlined,
+              label: 'Automata',
+              onTap: onAutomata,
+            ),
+            _DrawerItem(
+              icon: Icons.menu_book_outlined,
+              label: 'Notebook',
+              onTap: onNotebook,
+            ),
+            if (onSettings != null)
+              _DrawerItem(
+                icon: Icons.tune,
+                label: 'Settings',
+                onTap: onSettings!,
+              ),
+            _DrawerItem(
+              icon: Icons.info_outline,
+              label: 'About',
+              onTap: onAbout,
+            ),
+            const Spacer(),
+            _DrawerItem(icon: Icons.chevron_left, label: 'Back', onTap: onBack),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawerItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _DrawerItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 20, color: colors.text),
+              const SizedBox(width: 10),
+              Text(label, style: Theme.of(context).textTheme.labelLarge),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResultArea extends StatelessWidget {
+  final TranslateController controller;
+  final ScrollController scrollController;
+  final bool showNotebook;
+  final ValueChanged<HistoryEntry> onSelect;
+
+  const _ResultArea({
+    required this.controller,
+    required this.scrollController,
+    required this.showNotebook,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final history = controller.history;
+        return SingleChildScrollView(
+          controller: scrollController,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _ResultPanel(result: controller.trace?.result),
+              if (showNotebook && history.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 12),
+                _RecentSection(
+                  entries: history,
+                  onSelected: onSelect,
+                  onClear: controller.clearHistory,
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -217,7 +413,7 @@ class _InputCard extends StatelessWidget {
 
     return TextField(
       controller: controller,
-      minLines: 2,
+      minLines: 1,
       maxLines: 4,
       onSubmitted: onSubmitted,
       textInputAction: TextInputAction.done,
@@ -229,11 +425,11 @@ class _InputCard extends StatelessWidget {
         floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: true,
         fillColor: colors.surface,
-        contentPadding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        contentPadding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(28)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: BorderSide(color: colors.outline.withValues(alpha: 0.6)),
+          borderSide: BorderSide(color: colors.outline, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
@@ -244,26 +440,208 @@ class _InputCard extends StatelessWidget {
   }
 }
 
-class _ResultPanel extends StatelessWidget {
+class _ActionRow extends StatelessWidget {
+  final VoidCallback onClear;
+  final VoidCallback onHowItWorks;
+  final VoidCallback onTranslate;
+
+  const _ActionRow({
+    required this.onClear,
+    required this.onHowItWorks,
+    required this.onTranslate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final outline = OutlinedButton.styleFrom(
+      foregroundColor: colors.text,
+      side: BorderSide(color: colors.outline, width: 1.5),
+      shape: const StadiumBorder(),
+      minimumSize: const Size(0, 52),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+    );
+
+    return Row(
+      children: <Widget>[
+        Expanded(
+          flex: 3,
+          child: OutlinedButton(
+            onPressed: onClear,
+            style: outline,
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(Icons.close, size: 16),
+                SizedBox(width: 6),
+                Text('Clear'),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 4,
+          child: OutlinedButton(
+            onPressed: onHowItWorks,
+            style: outline,
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(Icons.timeline, size: 16),
+                SizedBox(width: 6),
+                Flexible(child: Text('How it works')),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 5,
+          child: FilledButton(
+            onPressed: onTranslate,
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.primary,
+              foregroundColor: colors.bg,
+              shape: const StadiumBorder(),
+              minimumSize: const Size(0, 52),
+              textStyle: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: const Text('Translate'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ResultPanel extends StatefulWidget {
   final TranslationResult? result;
 
   const _ResultPanel({this.result});
 
   @override
-  Widget build(BuildContext context) {
-    final result = this.result;
-    if (result == null) {
-      return const _PlaceholderCard(text: 'The result will appear here.');
-    }
+  State<_ResultPanel> createState() => _ResultPanelState();
+}
 
-    return Container(
-      padding: const EdgeInsets.all(20),
+class _ResultPanelState extends State<_ResultPanel>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 350),
+  );
+  var _reduceMotion = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ResultPanel old) {
+    super.didUpdateWidget(old);
+    if (old.result != widget.result &&
+        widget.result != null &&
+        !_reduceMotion) {
+      _sweep.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  void _copy(BuildContext context, TranslationResult result) {
+    Clipboard.setData(ClipboardData(text: _resultText(result)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Copied')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final result = widget.result;
+
+    final card = Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 12, 20),
       decoration: surfaceDecoration(context),
-      child: switch (result.status) {
-        Status.accepted => _AcceptedBody(result: result),
-        Status.notRecognized => _StatusBody(result: result),
-        Status.error => _StatusBody(result: result),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Result',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Copy result',
+                onPressed: result == null ? null : () => _copy(context, result),
+                icon: const Icon(Icons.copy, size: 20),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          result == null
+              ? Text(
+                  'The result will appear here.',
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.textMuted),
+                )
+              : switch (result.status) {
+                  Status.accepted => _AcceptedBody(result: result),
+                  Status.notRecognized => _StatusBody(result: result),
+                  Status.error => _StatusBody(result: result),
+                },
+        ],
+      ),
+    );
+
+    return AnimatedBuilder(
+      animation: _sweep,
+      builder: (context, child) {
+        return Stack(
+          children: <Widget>[
+            child!,
+            if (_sweep.isAnimating)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Align(
+                      alignment: Alignment(_sweep.value * 2.6 - 1.3, 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 0.3,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: <Color>[
+                                colors.primary.withValues(alpha: 0),
+                                colors.primary.withValues(alpha: 0.14),
+                                colors.primary.withValues(alpha: 0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
       },
+      child: card,
     );
   }
 }
@@ -277,54 +655,152 @@ class _AcceptedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _StatusHeader(
-                icon: Icons.check_circle_outline,
-                color: colors.success,
-                label: 'Translated',
-              ),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _StatusHeader(
+            icon: Icons.check_circle_outline,
+            color: colors.success,
+            label: 'Translated',
+          ),
+          for (final clause in result.clauses) ...<Widget>[
+            if (clause != result.clauses.first) ...<Widget>[
+              const SizedBox(height: 16),
+              Divider(color: colors.outline.withValues(alpha: 0.3)),
+            ],
+            const SizedBox(height: 16),
+            Text(clause.term ?? 'TERM PENDING', style: serifStyle(context)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                if (clause.negated) const PillChip('Negated'),
+                if (clause.severity == 'severe') const PillChip('Severe'),
+                if (clause.severity == 'mild') const PillChip('Mild'),
+                PillChip(_mappingLabel(clause.mappingType)),
+              ],
             ),
-            TextButton.icon(
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: _resultText(result)));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Copied')),
-                );
-              },
-              icon: const Icon(Icons.copy, size: 16),
-              label: const Text('Copy as text'),
+            const SizedBox(height: 4),
+            Text(clause.key, style: Theme.of(context).textTheme.bodySmall),
+          ],
+          if (result.ignoredWords.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            Text(
+              'Ignored: ${result.ignoredWords.join(', ')}',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-        ),
-        for (final clause in result.clauses) ...<Widget>[
-          const SizedBox(height: 20),
-          Text(clause.term ?? 'TERM PENDING', style: serifStyle(context)),
-          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBody extends StatelessWidget {
+  final TranslationResult result;
+
+  const _StatusBody({required this.result});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final isError = result.status == Status.error;
+    final tone = isError ? colors.error : colors.warning;
+    final recognized = result.recognizedTokens
+        .where(
+          (token) =>
+              token.tokenClass != 'f' &&
+              token.tokenClass != 'c' &&
+              token.tokenClass != 'x',
+        )
+        .toList();
+
+    final Widget message;
+    if (result.reason == 'UNKNOWN_WORD' && result.failedWord != null) {
+      message = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 6,
             children: <Widget>[
-              if (clause.negated) const PillChip('Negated'),
-              if (clause.severity == 'severe') const PillChip('Severe'),
-              if (clause.severity == 'mild') const PillChip('Mild'),
-              PillChip(_mappingLabel(clause.mappingType)),
+              Text('The word', style: Theme.of(context).textTheme.bodyMedium),
+              PillChip(result.failedWord!, color: tone),
+              Text(
+                'is not in the lexicon.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(clause.key, style: Theme.of(context).textTheme.bodySmall),
-        ],
-        if (result.ignoredWords.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 12),
           Text(
-            'Ignored: ${result.ignoredWords.join(', ')}',
-            style: Theme.of(context).textTheme.bodySmall,
+            'Check the spelling or reword the phrase.',
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
+      );
+    } else {
+      message = Text(
+        _messageFor(result),
+        style: Theme.of(context).textTheme.bodyMedium,
+      );
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _StatusHeader(
+            icon: isError ? Icons.error_outline : Icons.help_outline,
+            color: tone,
+            label: isError ? 'Error' : 'Not recognized',
+          ),
+          const SizedBox(height: 16),
+          message,
+          if (recognized.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            Text(
+              'Recognized: ${recognized.map((token) => '${token.word} (${token.term})').join(', ')}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+          if (result.ignoredWords.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              'Ignored: ${result.ignoredWords.join(', ')}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusHeader extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+
+  const _StatusHeader({
+    required this.icon,
+    required this.color,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 22, color: color),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
+        ),
       ],
     );
   }
@@ -386,154 +862,27 @@ class _RecentSection extends StatelessWidget {
   }
 }
 
-class _StatusBody extends StatelessWidget {
-  final TranslationResult result;
-
-  const _StatusBody({required this.result});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final isError = result.status == Status.error;
-    final tone = isError ? colors.error : colors.warning;
-    final recognized = result.recognizedTokens
-        .where(
-          (token) =>
-              token.tokenClass != 'f' &&
-              token.tokenClass != 'c' &&
-              token.tokenClass != 'x',
-        )
-        .toList();
-
-    final Widget message;
-    if (result.reason == 'UNKNOWN_WORD' && result.failedWord != null) {
-      message = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 6,
-            runSpacing: 6,
-            children: <Widget>[
-              Text('The word', style: Theme.of(context).textTheme.bodyMedium),
-              PillChip(result.failedWord!, color: tone),
-              Text(
-                'is not in the lexicon.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Check the spelling or reword the phrase.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
-      );
-    } else {
-      message = Text(
-        _messageFor(result),
-        style: Theme.of(context).textTheme.bodyMedium,
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        _StatusHeader(
-          icon: isError ? Icons.error_outline : Icons.help_outline,
-          color: tone,
-          label: isError ? 'Error' : 'Not recognized',
-        ),
-        const SizedBox(height: 16),
-        message,
-        if (recognized.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 12),
-          Text(
-            'Recognized: ${recognized.map((token) => '${token.word} (${token.term})').join(', ')}',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-        if (result.ignoredWords.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 4),
-          Text(
-            'Ignored: ${result.ignoredWords.join(', ')}',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _StatusHeader extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-
-  const _StatusHeader({
-    required this.icon,
-    required this.color,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Icon(icon, size: 22, color: color),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
-        ),
-      ],
-    );
-  }
-}
-
-class _PlaceholderCard extends StatelessWidget {
-  final String text;
-
-  const _PlaceholderCard({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: surfaceDecoration(context),
-      child: Text(
-        text,
-        style: Theme.of(context)
-            .textTheme
-            .bodyMedium
-            ?.copyWith(color: colors.textMuted),
-      ),
-    );
-  }
-}
-
 String _mappingLabel(String? mappingType) => switch (mappingType) {
-      'exact' => 'Exact',
-      'synonym' => 'Synonym',
-      'broader' => 'Broader',
-      _ => 'Mapping pending',
-    };
+  'exact' => 'Exact',
+  'synonym' => 'Synonym',
+  'broader' => 'Broader',
+  _ => 'Mapping pending',
+};
 
 String _messageFor(TranslationResult result) => switch (result.reason) {
-      'EMPTY_INPUT' => 'Type an Ilocano symptom term or phrase first.',
-      'INVALID_STRUCTURE' =>
-        'The words do not form a valid symptom phrase. Check the order or '
-            'reword the phrase.',
-      'TERM_PENDING' => 'No medical term is defined for this combination yet.',
-      'BLOCKED_IDIOM' =>
-        'This phrase is a known idiom and is not treated as a symptom.',
-      'NO_COMBINATION' => 'No medical term is defined for this combination.',
-      _ => result.reason,
-    };
+  'EMPTY_INPUT' => 'Type an Ilocano symptom term or phrase first.',
+  'INVALID_STRUCTURE' =>
+    'The words do not form a valid symptom phrase. Check the order or '
+        'reword the phrase.',
+  'TERM_PENDING' => 'No medical term is defined for this combination yet.',
+  'BLOCKED_IDIOM' =>
+    'This phrase is a known idiom and is not treated as a symptom.',
+  'NO_COMBINATION' => 'No medical term is defined for this combination.',
+  _ => result.reason,
+};
 
-String _resultText(TranslationResult result) => result.clauses.map((clause) {
+String _resultText(TranslationResult result) => result.clauses
+    .map((clause) {
       final term = clause.term ?? clause.key;
       final details = <String>[
         if (clause.negated) 'negated',
@@ -541,4 +890,5 @@ String _resultText(TranslationResult result) => result.clauses.map((clause) {
         if (clause.mappingType != null) clause.mappingType!,
       ];
       return details.isEmpty ? term : '$term (${details.join(', ')})';
-    }).join('\n');
+    })
+    .join('\n');

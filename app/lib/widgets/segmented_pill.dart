@@ -46,10 +46,10 @@ class SegmentedPill<T> extends StatelessWidget {
                   child: Text(
                     option.$2,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: option.$1 == selected
-                              ? colors.bg
-                              : colors.textMuted,
-                        ),
+                      color: option.$1 == selected
+                          ? colors.bg
+                          : colors.textMuted,
+                    ),
                   ),
                 ),
               ),

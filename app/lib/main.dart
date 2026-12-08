@@ -24,8 +24,9 @@ Future<void> main() async {
   // uses the same seed data in memory instead (generated from db/*.sql).
   // TODO(web): the design guide targets Android and iOS only; confirm that a
   // web build stays in scope.
-  final Lexicon lexicon =
-      kIsWeb ? buildSeedLexicon() : await SqliteLexiconRepository().load();
+  final Lexicon lexicon = kIsWeb
+      ? buildSeedLexicon()
+      : await SqliteLexiconRepository().load();
   final translate = TranslateController(
     lexicon,
     historyStore: SharedPreferencesHistoryStore(),

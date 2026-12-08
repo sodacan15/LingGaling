@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../controllers/settings_controller.dart';
 import '../models/app_settings.dart';
 import '../theme/app_theme.dart';
-import '../widgets/linggaling_logo.dart';
 import '../widgets/segmented_pill.dart';
 
-/// Appearance, text size, motion and about (design bible, Settings).
+/// Appearance, text size, motion, automaton view and about
+/// (design bible, Settings).
 class SettingsScreen extends StatelessWidget {
   final SettingsController controller;
 
@@ -17,7 +17,6 @@ class SettingsScreen extends StatelessWidget {
     final colors = AppColors.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
         backgroundColor: colors.bg,
         foregroundColor: colors.text,
         elevation: 0,
@@ -27,96 +26,98 @@ class SettingsScreen extends StatelessWidget {
         animation: controller,
         builder: (context, _) {
           final settings = controller.settings;
+          final textTheme = Theme.of(context).textTheme;
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    _SettingsCard(
-                      title: 'Appearance',
-                      child: SegmentedPill<ThemeMode>(
-                        options: const <(ThemeMode, String)>[
-                          (ThemeMode.system, 'System'),
-                          (ThemeMode.light, 'Light'),
-                          (ThemeMode.dark, 'Dark'),
-                        ],
-                        selected: settings.themeMode,
-                        onChanged: controller.setThemeMode,
-                      ),
+                    Text('Settings', style: textTheme.titleLarge),
+                    const SizedBox(height: 20),
+                    _Label('Appearance'),
+                    const SizedBox(height: 8),
+                    SegmentedPill<ThemeMode>(
+                      options: const <(ThemeMode, String)>[
+                        (ThemeMode.system, 'System'),
+                        (ThemeMode.light, 'Light'),
+                        (ThemeMode.dark, 'Dark'),
+                      ],
+                      selected: settings.themeMode,
+                      onChanged: controller.setThemeMode,
                     ),
-                    _SettingsCard(
-                      title: 'Text size',
-                      child: SegmentedPill<int>(
-                        options: const <(int, String)>[
-                          (100, '100%'),
-                          (125, '125%'),
-                          (150, '150%'),
-                          (200, '200%'),
-                        ],
-                        selected: (settings.textScale * 100).round(),
-                        onChanged: (value) =>
-                            controller.setTextScale(value / 100),
-                      ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: <Widget>[
+                        Expanded(child: _Label('Text size')),
+                        Text(
+                          '${(settings.textScale * 100).round()}%',
+                          style: textTheme.labelLarge,
+                        ),
+                      ],
                     ),
-                    _SettingsCard(
-                      title: 'Automaton view',
-                      child: SegmentedPill<TraceStyle>(
-                        options: const <(TraceStyle, String)>[
-                          (TraceStyle.standard, 'Standard'),
-                          (TraceStyle.train, 'Train station'),
-                        ],
-                        selected: settings.traceStyle,
-                        onChanged: controller.setTraceStyle,
-                      ),
+                    Slider(
+                      value: settings.textScale,
+                      min: 1,
+                      max: 2,
+                      divisions: 4,
+                      label: '${(settings.textScale * 100).round()}%',
+                      onChanged: controller.setTextScale,
                     ),
-                    _SettingsCard(
-                      title: 'Notebook',
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              'Show recent inputs',
-                              style: Theme.of(context).textTheme.bodyLarge,
-                            ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            'Reduce motion',
+                            style: textTheme.bodyLarge,
                           ),
-                          Switch(
-                            value: settings.showNotebook,
-                            onChanged: controller.setShowNotebook,
-                          ),
-                        ],
-                      ),
+                        ),
+                        Switch(
+                          value: settings.reduceMotion,
+                          onChanged: controller.setReduceMotion,
+                        ),
+                      ],
                     ),
-                    _SettingsCard(
-                      title: 'Reduce motion',
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  'Reduce motion',
-                                  style: Theme.of(context).textTheme.bodyLarge,
-                                ),
-                              ),
-                              Switch(
-                                value: settings.reduceMotion,
-                                onChanged: controller.setReduceMotion,
-                              ),
-                            ],
-                          ),
-                          Text(
-                            'Turn on to remove the gentle animations. The app '
-                            'also follows the system setting.',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
+                    Text(
+                      'Follows the system setting. Turn it on to remove the '
+                      'gentle animations.',
+                      style: textTheme.bodySmall,
                     ),
-                    const _AboutCard(),
+                    const SizedBox(height: 20),
+                    _Label('Automaton view'),
+                    const SizedBox(height: 8),
+                    SegmentedPill<TraceStyle>(
+                      options: const <(TraceStyle, String)>[
+                        (TraceStyle.standard, 'Standard'),
+                        (TraceStyle.train, 'Train station'),
+                      ],
+                      selected: settings.traceStyle,
+                      onChanged: controller.setTraceStyle,
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: <Widget>[
+                        Expanded(child: _Label('Notebook')),
+                        Switch(
+                          value: settings.showNotebook,
+                          onChanged: controller.setShowNotebook,
+                        ),
+                      ],
+                    ),
+                    Text(
+                      'Show the recent inputs under the result.',
+                      style: textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 24),
+                    Divider(color: colors.outline.withValues(alpha: 0.3)),
+                    const SizedBox(height: 12),
+                    Text(
+                      'LingGaling v1.0 draft. Works offline. Not a diagnosis.',
+                      style: textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
@@ -128,74 +129,18 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-class _SettingsCard extends StatelessWidget {
-  final String title;
-  final Widget child;
+class _Label extends StatelessWidget {
+  final String text;
 
-  const _SettingsCard({required this.title, required this.child});
+  const _Label(this.text);
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(20),
-      decoration: surfaceDecoration(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            title,
-            style: Theme.of(context)
-                .textTheme
-                .labelLarge
-                ?.copyWith(color: colors.textMuted),
-          ),
-          const SizedBox(height: 12),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _AboutCard extends StatelessWidget {
-  const _AboutCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: surfaceDecoration(context),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          LingGalingLogo(size: 48, onDark: dark),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'LingGaling v1.0 draft',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Works offline. Inputs stay on your device.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Not a diagnosis.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return Text(
+      text,
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: colors.textMuted),
     );
   }
 }

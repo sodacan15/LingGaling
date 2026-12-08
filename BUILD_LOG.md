@@ -369,3 +369,23 @@ principles to the UI.
 - Settings also gained a **Notebook** switch to show or hide the recent
   inputs on the translate screen.
 - 13 app widget tests pass.
+
+## Update 14: design bible layout and motion applied
+
+The user asked for the UI and animation from the Design Bible.
+
+- **Start** now matches the board: gradient background, 120dp mark, serif
+  40/48 title, gradient rule, subtitle, version, a bottom Start pill and the
+  offline caption. Launch motion: leaf draws, pulse draws, name fades, button
+  rises; the button presses to 0.98.
+- **Main** restructured: a hamburger drawer (Automata, Notebook, Settings,
+  About, Back), a header with the mark and "LingGaling" 20/28, the Result card
+  on top with a copy icon, the Ilocano input card, and the action row
+  Clear / How it works / Translate above the footer.
+- **Settings** restyled to the board: Appearance segmented, text size slider
+  with percentage, reduce motion switch, plus the automaton view and notebook
+  options.
+- The **pulse sweep** plays over the result card for 350 ms when a new answer
+  lands; the Start to Main route fades and the logo flies with a Hero.
+  Reduce motion disables all movement.
+- 13 app widget tests pass.

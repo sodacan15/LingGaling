@@ -76,7 +76,11 @@ class _LogoPainter extends CustomPainter {
       ..moveTo(512, 740)
       ..lineTo(512, 905);
     _drawPartial(
-        canvas, stem, leafPen, ((leafProgress - 0.7) / 0.3).clamp(0.0, 1.0));
+      canvas,
+      stem,
+      leafPen,
+      ((leafProgress - 0.7) / 0.3).clamp(0.0, 1.0),
+    );
 
     final pulsePen = Paint()
       ..color = pulse

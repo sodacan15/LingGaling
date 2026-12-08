@@ -4,7 +4,6 @@ import '../controllers/settings_controller.dart';
 import '../controllers/translate_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/linggaling_logo.dart';
-import 'settings_screen.dart';
 import 'translate_screen.dart';
 
 /// First screen: the mark, the name and a Start button (design bible).
@@ -52,19 +51,21 @@ class _StartScreenState extends State<StartScreen>
 
   void _openTranslator() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => TranslateScreen(
-          controller: widget.translate,
-          settings: widget.settings,
-        ),
-      ),
-    );
-  }
-
-  void _openSettings() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SettingsScreen(controller: widget.settings),
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 450),
+        reverseTransitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            TranslateScreen(
+              controller: widget.translate,
+              settings: widget.settings,
+            ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curve = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(opacity: curve, child: child);
+        },
       ),
     );
   }
@@ -73,110 +74,149 @@ class _StartScreenState extends State<StartScreen>
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final text = Theme.of(context).textTheme;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: <Widget>[
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: IconButton(
-                  tooltip: 'Settings',
-                  onPressed: _openSettings,
-                  icon: const Icon(Icons.settings_outlined),
-                ),
-              ),
-            ),
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[colors.bg, colors.surface],
+          ),
+        ),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final topPadding = constraints.maxHeight > 700 ? 96.0 : 32.0;
+              return SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: AnimatedBuilder(
-                    animation: _launch,
-                    builder: (context, _) {
-                      final logo = CurvedAnimation(
-                        parent: _launch,
-                        curve:
-                            const Interval(0, 0.65, curve: Curves.easeOutCubic),
-                      ).value;
-                      final name = CurvedAnimation(
-                        parent: _launch,
-                        curve: const Interval(0.55, 0.85,
-                            curve: Curves.easeOutCubic),
-                      ).value;
-                      final action = CurvedAnimation(
-                        parent: _launch,
-                        curve:
-                            const Interval(0.7, 1, curve: Curves.easeOutCubic),
-                      ).value;
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          LingGalingLogo(
-                            size: 108,
-                            progress: logo,
-                            onDark: dark,
-                          ),
-                          const SizedBox(height: 28),
-                          Opacity(
-                            opacity: name,
-                            child: Column(
-                              children: <Widget>[
-                                Text(
-                                  'LingGaling',
-                                  style: text.headlineMedium?.copyWith(
-                                    fontFamily: 'SourceSerif4',
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.text,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Ilocano to medical terms',
-                                  style: text.bodyMedium?.copyWith(
-                                    color: colors.textMuted,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text('v1.0 draft', style: text.bodySmall),
-                              ],
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(24, topPadding, 24, 32),
+                      child: AnimatedBuilder(
+                        animation: _launch,
+                        builder: (context, _) {
+                          final logoProgress = CurvedAnimation(
+                            parent: _launch,
+                            curve: const Interval(
+                              0,
+                              0.8,
+                              curve: Curves.easeOutCubic,
                             ),
-                          ),
-                          const SizedBox(height: 44),
-                          Opacity(
-                            opacity: action,
-                            child: Transform.translate(
-                              offset: Offset(0, 16 * (1 - action)),
-                              child: Column(
+                          ).value;
+                          final nameProgress = CurvedAnimation(
+                            parent: _launch,
+                            curve: const Interval(
+                              0.5,
+                              0.8,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ).value;
+                          final actionProgress = CurvedAnimation(
+                            parent: _launch,
+                            curve: const Interval(
+                              0.7,
+                              1,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ).value;
+
+                          final logo = LingGalingLogo(
+                            size: 120,
+                            progress: logoProgress,
+                            onDark: dark,
+                          );
+
+                          return Column(
+                            children: <Widget>[
+                              Column(
                                 children: <Widget>[
-                                  SizedBox(
-                                    width: 300,
-                                    height: 56,
-                                    child: _StartButton(
-                                        onPressed: _openTranslator),
-                                  ),
+                                  reduceMotion
+                                      ? logo
+                                      : Hero(tag: 'app-logo', child: logo),
                                   const SizedBox(height: 16),
-                                  Text(
-                                    'Works offline. Inputs stay on your device.',
-                                    textAlign: TextAlign.center,
-                                    style: text.bodySmall,
+                                  Opacity(
+                                    opacity: nameProgress,
+                                    child: Column(
+                                      children: <Widget>[
+                                        Text(
+                                          'LingGaling',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontFamily: 'SourceSerif4',
+                                            fontSize: 40,
+                                            height: 48 / 40,
+                                            fontWeight: FontWeight.w600,
+                                            color: colors.text,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Container(
+                                          width: 120,
+                                          height: 2,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: <Color>[
+                                                Colors.transparent,
+                                                colors.primary,
+                                                Colors.transparent,
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          'Ilocano to medical terms',
+                                          style: textTheme.bodyMedium,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'v1.0 draft',
+                                          style: textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                              const Spacer(),
+                              Opacity(
+                                opacity: actionProgress,
+                                child: Transform.translate(
+                                  offset: Offset(0, 20 * (1 - actionProgress)),
+                                  child: Column(
+                                    children: <Widget>[
+                                      SizedBox(
+                                        width: double.infinity,
+                                        height: 56,
+                                        child: _StartButton(
+                                          onPressed: _openTranslator,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Works offline. Inputs stay on your '
+                                        'device.',
+                                        textAlign: TextAlign.center,
+                                        style: textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );

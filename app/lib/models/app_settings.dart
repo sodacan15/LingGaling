@@ -25,12 +25,11 @@ class AppSettings {
     bool? reduceMotion,
     TraceStyle? traceStyle,
     bool? showNotebook,
-  }) =>
-      AppSettings(
-        themeMode: themeMode ?? this.themeMode,
-        textScale: textScale ?? this.textScale,
-        reduceMotion: reduceMotion ?? this.reduceMotion,
-        traceStyle: traceStyle ?? this.traceStyle,
-        showNotebook: showNotebook ?? this.showNotebook,
-      );
+  }) => AppSettings(
+    themeMode: themeMode ?? this.themeMode,
+    textScale: textScale ?? this.textScale,
+    reduceMotion: reduceMotion ?? this.reduceMotion,
+    traceStyle: traceStyle ?? this.traceStyle,
+    showNotebook: showNotebook ?? this.showNotebook,
+  );
 }

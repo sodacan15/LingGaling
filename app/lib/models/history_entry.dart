@@ -13,15 +13,16 @@ class HistoryEntry {
   });
 
   factory HistoryEntry.fromJson(Map<String, dynamic> json) => HistoryEntry(
-        input: json['input'] as String? ?? '',
-        timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ??
-            DateTime.fromMillisecondsSinceEpoch(0),
-        summary: json['summary'] as String? ?? '',
-      );
+    input: json['input'] as String? ?? '',
+    timestamp:
+        DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+    summary: json['summary'] as String? ?? '',
+  );
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'input': input,
-        'timestamp': timestamp.toIso8601String(),
-        'summary': summary,
-      };
+    'input': input,
+    'timestamp': timestamp.toIso8601String(),
+    'summary': summary,
+  };
 }

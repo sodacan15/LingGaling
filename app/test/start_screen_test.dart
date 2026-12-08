@@ -7,8 +7,9 @@ import 'package:linggaling_app/views/start_screen.dart';
 import 'package:linggaling_engine/linggaling_engine.dart';
 
 void main() {
-  testWidgets('shows the launch content and opens the translator',
-      (tester) async {
+  testWidgets('shows the launch content and opens the translator', (
+    tester,
+  ) async {
     final settings = SettingsController(InMemorySettingsStore());
     final translate = TranslateController(
       const Lexicon(<String, Concept>{}, <CombinationRow>[]),
@@ -23,8 +24,10 @@ void main() {
 
     expect(find.text('LingGaling'), findsOneWidget);
     expect(find.text('Ilocano to medical terms'), findsOneWidget);
-    expect(find.text('Works offline. Inputs stay on your device.'),
-        findsOneWidget);
+    expect(
+      find.text('Works offline. Inputs stay on your device.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
@@ -33,7 +36,7 @@ void main() {
     expect(find.text('How it works'), findsOneWidget);
   });
 
-  testWidgets('opens the settings screen', (tester) async {
+  testWidgets('opens the settings screen from the drawer', (tester) async {
     final settings = SettingsController(InMemorySettingsStore());
     final translate = TranslateController(
       const Lexicon(<String, Concept>{}, <CombinationRow>[]),
@@ -45,7 +48,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
     expect(find.text('Appearance'), findsOneWidget);

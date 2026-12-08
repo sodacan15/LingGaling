@@ -14,13 +14,16 @@ import 'package:linggaling_engine/linggaling_engine.dart';
 void main() {
   const feverConcept = Concept('qFEVER', 's', 'fever / pyrexia');
   const headConcept = Concept('qHEAD', 'b', 'head');
-  const feverRow =
-      CombinationRow(null, null, 'qFEVER', 'term', 'fever', 'exact');
+  const feverRow = CombinationRow(
+    null,
+    null,
+    'qFEVER',
+    'term',
+    'fever',
+    'exact',
+  );
 
-  Future<void> pumpScreen(
-    WidgetTester tester,
-    Lexicon lexicon,
-  ) async {
+  Future<void> pumpScreen(WidgetTester tester, Lexicon lexicon) async {
     final controller = TranslateController(lexicon);
     await tester.pumpWidget(
       MaterialApp(home: TranslateScreen(controller: controller)),
@@ -50,8 +53,9 @@ void main() {
     expect(find.text('qFEVER'), findsOneWidget);
   });
 
-  testWidgets('ignores unknown words and still shows the meaning',
-      (tester) async {
+  testWidgets('ignores unknown words and still shows the meaning', (
+    tester,
+  ) async {
     await pumpScreen(
       tester,
       const Lexicon(
@@ -86,8 +90,9 @@ void main() {
     );
   });
 
-  testWidgets('shows recognized words when the structure is invalid',
-      (tester) async {
+  testWidgets('shows recognized words when the structure is invalid', (
+    tester,
+  ) async {
     await pumpScreen(
       tester,
       const Lexicon(<String, Concept>{'ulo': headConcept}, <CombinationRow>[]),
@@ -97,8 +102,10 @@ void main() {
 
     expect(find.text('Not recognized'), findsOneWidget);
     expect(
-      find.text('The words do not form a valid symptom phrase. Check the '
-          'order or reword the phrase.'),
+      find.text(
+        'The words do not form a valid symptom phrase. Check the '
+        'order or reword the phrase.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Recognized: ulo (head)'), findsOneWidget);
@@ -196,7 +203,7 @@ void main() {
     );
 
     await translate(tester, 'gurigor');
-    await tester.tap(find.text('Clear'));
+    await tester.tap(find.widgetWithText(TextButton, 'Clear'));
     await tester.pump();
 
     expect(find.text('Recent'), findsNothing);
@@ -214,7 +221,7 @@ void main() {
 
     await translate(tester, 'gurigor');
 
-    expect(find.text('Copy as text'), findsOneWidget);
+    expect(find.byTooltip('Copy result'), findsOneWidget);
   });
 
   testWidgets('draws the train map in the How it works tab', (tester) async {

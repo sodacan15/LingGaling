@@ -7,8 +7,9 @@ import 'package:linggaling_app/theme/app_theme.dart';
 import 'package:linggaling_app/views/settings_screen.dart';
 
 void main() {
-  testWidgets('changes and persists appearance, text size and motion',
-      (tester) async {
+  testWidgets('changes and persists appearance, text size and motion', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -28,22 +29,22 @@ void main() {
     expect(controller.settings.themeMode, ThemeMode.dark);
     expect(store.settings.themeMode, ThemeMode.dark);
 
-    await tester.tap(find.text('150%'));
+    await tester.drag(find.byType(Slider), const Offset(120, 0));
     await tester.pump();
-    expect(controller.settings.textScale, 1.5);
-    expect(store.settings.textScale, 1.5);
+    expect(controller.settings.textScale, greaterThan(1));
+    expect(store.settings.textScale, controller.settings.textScale);
 
     await tester.tap(find.text('Train station'));
     await tester.pump();
     expect(controller.settings.traceStyle, TraceStyle.train);
     expect(store.settings.traceStyle, TraceStyle.train);
 
-    await tester.tap(find.byType(Switch).first);
+    await tester.tap(find.byType(Switch).last);
     await tester.pump();
     expect(controller.settings.showNotebook, isFalse);
     expect(store.settings.showNotebook, isFalse);
 
-    await tester.tap(find.byType(Switch).last);
+    await tester.tap(find.byType(Switch).first);
     await tester.pump();
     expect(controller.settings.reduceMotion, isTrue);
     expect(store.settings.reduceMotion, isTrue);

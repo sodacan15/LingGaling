@@ -169,12 +169,7 @@ class _TrainMapPainter extends CustomPainter {
         interchange: clear || step.rule == 'R9',
       );
       final word = step.word ?? '\u03b5';
-      _text(
-        canvas,
-        word,
-        Offset(points[i].dx + 16, points[i].dy - 19),
-        label,
-      );
+      _text(canvas, word, Offset(points[i].dx + 16, points[i].dy - 19), label);
       _text(
         canvas,
         '${step.rule} ${step.description}',
@@ -195,19 +190,28 @@ class _TrainMapPainter extends CustomPainter {
     // Terminal.
     if (accepted) {
       _station(canvas, terminal, colors.success, interchange: true);
-      _text(canvas, 'Accept', Offset(terminal.dx + 16, terminal.dy - 7),
-          caption.copyWith(color: colors.success));
+      _text(
+        canvas,
+        'Accept',
+        Offset(terminal.dx + 16, terminal.dy - 7),
+        caption.copyWith(color: colors.success),
+      );
     } else {
       _dashedLine(
-          canvas,
-          points.last,
-          terminal,
-          Paint()
-            ..color = colors.error
-            ..strokeWidth = 3);
+        canvas,
+        points.last,
+        terminal,
+        Paint()
+          ..color = colors.error
+          ..strokeWidth = 3,
+      );
       _closedStation(canvas, terminal, colors.error);
-      _text(canvas, 'Rejected', Offset(terminal.dx + 16, terminal.dy - 7),
-          caption.copyWith(color: colors.error));
+      _text(
+        canvas,
+        'Rejected',
+        Offset(terminal.dx + 16, terminal.dy - 7),
+        caption.copyWith(color: colors.error),
+      );
     }
 
     // Legend.
