@@ -27,6 +27,8 @@ class SharedPreferencesSettingsStore implements SettingsStore {
   static const String _theme = 'settings_theme_mode';
   static const String _textScale = 'settings_text_scale';
   static const String _reduceMotion = 'settings_reduce_motion';
+  static const String _traceStyle = 'settings_trace_style';
+  static const String _notebook = 'settings_show_notebook';
 
   @override
   Future<AppSettings> load() async {
@@ -40,6 +42,10 @@ class SharedPreferencesSettingsStore implements SettingsStore {
       themeMode: theme,
       textScale: preferences.getDouble(_textScale) ?? 1,
       reduceMotion: preferences.getBool(_reduceMotion) ?? false,
+      traceStyle: preferences.getString(_traceStyle) == 'train'
+          ? TraceStyle.train
+          : TraceStyle.standard,
+      showNotebook: preferences.getBool(_notebook) ?? true,
     );
   }
 
@@ -55,5 +61,10 @@ class SharedPreferencesSettingsStore implements SettingsStore {
         });
     await preferences.setDouble(_textScale, settings.textScale);
     await preferences.setBool(_reduceMotion, settings.reduceMotion);
+    await preferences.setString(
+      _traceStyle,
+      settings.traceStyle == TraceStyle.train ? 'train' : 'standard',
+    );
+    await preferences.setBool(_notebook, settings.showNotebook);
   }
 }

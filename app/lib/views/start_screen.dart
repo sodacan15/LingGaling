@@ -53,7 +53,10 @@ class _StartScreenState extends State<StartScreen>
   void _openTranslator() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => TranslateScreen(controller: widget.translate),
+        builder: (_) => TranslateScreen(
+          controller: widget.translate,
+          settings: widget.settings,
+        ),
       ),
     );
   }

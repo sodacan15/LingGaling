@@ -357,3 +357,15 @@ principles to the UI.
     recent/result/settings cards share one surface decoration.
 - 12 app widget tests pass (start navigation, settings persistence, history,
   copy, dark theme).
+
+## Update 13: train-station tracer
+
+- Added an optional **Train station** automaton view under Settings >
+  Automaton view (next to the notebook switch), keeping the standard view.
+- The map draws the PDA trace as a metro map: the input route as the main
+  line, the waiting stack as a branch line while it is not empty, a closed
+  dashed line for a rejected route, and a train marker at the current
+  station. Tapping a station jumps to that step; prev/play/next still work.
+- Settings also gained a **Notebook** switch to show or hide the recent
+  inputs on the translate screen.
+- 13 app widget tests pass.

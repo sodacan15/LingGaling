@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:linggaling_app/controllers/settings_controller.dart';
 import 'package:linggaling_app/controllers/translate_controller.dart';
 import 'package:linggaling_app/data/history_store.dart';
+import 'package:linggaling_app/data/settings_store.dart';
+import 'package:linggaling_app/models/app_settings.dart';
 import 'package:linggaling_app/theme/app_theme.dart';
 import 'package:linggaling_app/views/translate_screen.dart';
 import 'package:linggaling_app/widgets/pill_chip.dart';
+import 'package:linggaling_app/widgets/train_trace.dart';
 import 'package:linggaling_engine/linggaling_engine.dart';
 
 void main() {
@@ -211,5 +215,32 @@ void main() {
     await translate(tester, 'gurigor');
 
     expect(find.text('Copy as text'), findsOneWidget);
+  });
+
+  testWidgets('draws the train map in the How it works tab', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = SettingsController(InMemorySettingsStore())
+      ..setTraceStyle(TraceStyle.train);
+    final controller = TranslateController(
+      const Lexicon(
+        <String, Concept>{'gurigor': feverConcept},
+        <CombinationRow>[feverRow],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TranslateScreen(controller: controller, settings: settings),
+      ),
+    );
+
+    await translate(tester, 'gurigor');
+    await tester.tap(find.text('How it works'));
+    await tester.pump();
+
+    expect(find.byType(TrainTrace), findsOneWidget);
   });
 }

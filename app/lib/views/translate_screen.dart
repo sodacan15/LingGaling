@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:linggaling_engine/linggaling_engine.dart';
 
+import '../controllers/settings_controller.dart';
 import '../controllers/translate_controller.dart';
+import '../models/app_settings.dart';
 import '../models/history_entry.dart';
 import '../theme/app_theme.dart';
 import '../widgets/linggaling_logo.dart';
@@ -13,8 +15,13 @@ import 'how_it_works_view.dart';
 /// The single Flutter screen (design guide 11.2, styled from the design bible).
 class TranslateScreen extends StatefulWidget {
   final TranslateController controller;
+  final SettingsController? settings;
 
-  const TranslateScreen({super.key, required this.controller});
+  const TranslateScreen({
+    super.key,
+    required this.controller,
+    this.settings,
+  });
 
   @override
   State<TranslateScreen> createState() => _TranslateScreenState();
@@ -95,14 +102,22 @@ class _TranslateScreenState extends State<TranslateScreen> {
                                     'steps.',
                               );
                             } else {
-                              panel = HowItWorksView(trace: trace);
+                              panel = HowItWorksView(
+                                trace: trace,
+                                trainMode:
+                                    widget.settings?.settings.traceStyle ==
+                                        TraceStyle.train,
+                              );
                             }
                             final history = widget.controller.history;
+                            final showNotebook =
+                                widget.settings?.settings.showNotebook ?? true;
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
                                 panel,
-                                if (history.isNotEmpty) ...<Widget>[
+                                if (history.isNotEmpty &&
+                                    showNotebook) ...<Widget>[
                                   const SizedBox(height: 16),
                                   _RecentSection(
                                     entries: history,

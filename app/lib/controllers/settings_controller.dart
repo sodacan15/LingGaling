@@ -27,6 +27,12 @@ class SettingsController extends ChangeNotifier {
   void setReduceMotion(bool reduce) =>
       _update(_settings.copyWith(reduceMotion: reduce));
 
+  void setTraceStyle(TraceStyle style) =>
+      _update(_settings.copyWith(traceStyle: style));
+
+  void setShowNotebook(bool show) =>
+      _update(_settings.copyWith(showNotebook: show));
+
   void _update(AppSettings settings) {
     _settings = settings;
     store.save(settings);

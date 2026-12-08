@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linggaling_app/controllers/settings_controller.dart';
 import 'package:linggaling_app/data/settings_store.dart';
+import 'package:linggaling_app/models/app_settings.dart';
 import 'package:linggaling_app/theme/app_theme.dart';
 import 'package:linggaling_app/views/settings_screen.dart';
 
@@ -32,7 +33,17 @@ void main() {
     expect(controller.settings.textScale, 1.5);
     expect(store.settings.textScale, 1.5);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.text('Train station'));
+    await tester.pump();
+    expect(controller.settings.traceStyle, TraceStyle.train);
+    expect(store.settings.traceStyle, TraceStyle.train);
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump();
+    expect(controller.settings.showNotebook, isFalse);
+    expect(store.settings.showNotebook, isFalse);
+
+    await tester.tap(find.byType(Switch).last);
     await tester.pump();
     expect(controller.settings.reduceMotion, isTrue);
     expect(store.settings.reduceMotion, isTrue);

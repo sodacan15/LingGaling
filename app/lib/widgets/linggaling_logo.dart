@@ -37,8 +37,6 @@ class LingGalingLogo extends StatelessWidget {
 }
 
 class _LogoPainter extends CustomPainter {
-  static const Color _peach = Color(0xFFFEC9B7);
-
   final Color leaf;
   final Color pulse;
   final double progress;

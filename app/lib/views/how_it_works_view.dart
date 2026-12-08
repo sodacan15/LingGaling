@@ -6,12 +6,20 @@ import 'package:linggaling_engine/linggaling_engine.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pill_chip.dart';
 import '../widgets/segmented_pill.dart';
+import '../widgets/train_trace.dart';
 
 /// Step-by-step explanation of the pipeline (design bible "How it works").
 class HowItWorksView extends StatefulWidget {
   final TranslationTrace trace;
 
-  const HowItWorksView({super.key, required this.trace});
+  /// Draws the PDA trace as a metro map instead of the plain token chips.
+  final bool trainMode;
+
+  const HowItWorksView({
+    super.key,
+    required this.trace,
+    this.trainMode = false,
+  });
 
   @override
   State<HowItWorksView> createState() => _HowItWorksViewState();
@@ -164,6 +172,14 @@ class _HowItWorksViewState extends State<HowItWorksView> {
                       ],
                     ),
                     const SizedBox(height: 16),
+                    if (widget.trainMode) ...<Widget>[
+                      TrainTrace(
+                        steps: _steps,
+                        currentStep: _step,
+                        onStepSelected: _goTo,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     if (_technical)
                       _TechnicalStep(step: step)
                     else

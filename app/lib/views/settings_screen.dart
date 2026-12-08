@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/settings_controller.dart';
+import '../models/app_settings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/linggaling_logo.dart';
 import '../widgets/segmented_pill.dart';
@@ -58,6 +59,34 @@ class SettingsScreen extends StatelessWidget {
                         selected: (settings.textScale * 100).round(),
                         onChanged: (value) =>
                             controller.setTextScale(value / 100),
+                      ),
+                    ),
+                    _SettingsCard(
+                      title: 'Automaton view',
+                      child: SegmentedPill<TraceStyle>(
+                        options: const <(TraceStyle, String)>[
+                          (TraceStyle.standard, 'Standard'),
+                          (TraceStyle.train, 'Train station'),
+                        ],
+                        selected: settings.traceStyle,
+                        onChanged: controller.setTraceStyle,
+                      ),
+                    ),
+                    _SettingsCard(
+                      title: 'Notebook',
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              'Show recent inputs',
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          ),
+                          Switch(
+                            value: settings.showNotebook,
+                            onChanged: controller.setShowNotebook,
+                          ),
+                        ],
                       ),
                     ),
                     _SettingsCard(
