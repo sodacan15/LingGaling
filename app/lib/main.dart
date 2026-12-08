@@ -19,9 +19,11 @@ Future<void> main() async {
 
   // The lexicon is loaded once per app session and reused (F5).
   //
-  // On Android and iOS it comes from on-device SQLite. The web build is a
-  // convenience outside the guide's targets and has no sqflite plugin, so it
-  // uses the same seed data in memory instead (generated from db/*.sql).
+  // On Android, iOS and the Linux desktop it comes from on-device SQLite
+  // (Linux through sqflite_common_ffi, see data/desktop_sqlite_io.dart). The
+  // web build is a convenience outside the guide's targets and has no sqflite
+  // plugin, so it uses the same seed data in memory instead (generated from
+  // db/*.sql).
   // TODO(web): the design guide targets Android and iOS only; confirm that a
   // web build stays in scope.
   final Lexicon lexicon =
