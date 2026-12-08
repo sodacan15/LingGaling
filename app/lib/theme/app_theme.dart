@@ -99,6 +99,25 @@ TextStyle monoStyle(BuildContext context, {double size = 13}) {
   );
 }
 
+/// Surface card with the light-theme soft shadow from the design bible.
+BoxDecoration surfaceDecoration(BuildContext context, {double radius = 24}) {
+  final colors = AppColors.of(context);
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return BoxDecoration(
+    color: colors.surface,
+    borderRadius: BorderRadius.circular(radius),
+    boxShadow: dark
+        ? null
+        : const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x1414194D),
+              blurRadius: 16,
+              offset: Offset(0, 4),
+            ),
+          ],
+  );
+}
+
 ThemeData buildAppTheme(Brightness brightness) {
   final colors =
       brightness == Brightness.dark ? AppColors.dark : AppColors.light;

@@ -15,8 +15,8 @@ $app = Join-Path $root 'app'
 $brandDir = Join-Path $app 'assets\brand'
 New-Item -ItemType Directory -Force $brandDir | Out-Null
 
-$green = [System.Drawing.Color]::FromArgb(255, 31, 158, 128) # #1F9E80
-$cyan = [System.Drawing.Color]::FromArgb(255, 91, 207, 227) # #5BCFE3
+$green = [System.Drawing.Color]::FromArgb(255, 29, 158, 117) # #1D9E75
+$peach = [System.Drawing.Color]::FromArgb(255, 254, 201, 183) # #FEC9B7
 $white = [System.Drawing.Color]::White
 
 function New-Mark {
@@ -69,14 +69,14 @@ function New-Mark {
   $pulse = New-Object System.Drawing.Drawing2D.GraphicsPath
   $pulse.AddLines($points)
 
-  $pulsePen = New-Object System.Drawing.Pen($cyan, 26)
+  $pulsePen = New-Object System.Drawing.Pen($peach, 26)
   $pulsePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
   $pulsePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
   $pulsePen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
   $g.DrawPath($pulsePen, $pulse)
 
   # End dots.
-  $dot = New-Object System.Drawing.SolidBrush($cyan)
+  $dot = New-Object System.Drawing.SolidBrush($peach)
   $g.FillEllipse($dot, 280 - 17, 555 - 17, 34, 34)
   $g.FillEllipse($dot, 744 - 17, 555 - 17, 34, 34)
 
@@ -158,3 +158,4 @@ Save-Icon -Mark $mark -Path (Join-Path $app 'web\favicon.png') -Size 32
 
 $mark.Dispose()
 Write-Host 'Brand assets generated.'
+

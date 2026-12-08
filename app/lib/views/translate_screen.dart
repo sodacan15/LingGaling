@@ -5,6 +5,7 @@ import 'package:linggaling_engine/linggaling_engine.dart';
 import '../controllers/translate_controller.dart';
 import '../models/history_entry.dart';
 import '../theme/app_theme.dart';
+import '../widgets/linggaling_logo.dart';
 import '../widgets/pill_chip.dart';
 import '../widgets/segmented_pill.dart';
 import 'how_it_works_view.dart';
@@ -157,16 +158,7 @@ class _Header extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Row(
             children: <Widget>[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  'assets/brand/logo.png',
-                  width: 44,
-                  height: 44,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox(width: 44, height: 44),
-                ),
-              ),
+              const LingGalingLogo(size: 44, onDark: true),
               const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,10 +243,7 @@ class _ResultPanel extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: surfaceDecoration(context),
       child: switch (result.status) {
         Status.accepted => _AcceptedBody(result: result),
         Status.notRecognized => _StatusBody(result: result),
@@ -342,10 +331,7 @@ class _RecentSection extends StatelessWidget {
     final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: surfaceDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -501,10 +487,7 @@ class _PlaceholderCard extends StatelessWidget {
     final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: surfaceDecoration(context),
       child: Text(
         text,
         style: Theme.of(context)

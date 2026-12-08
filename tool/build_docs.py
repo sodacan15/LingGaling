@@ -521,12 +521,34 @@ def build_doc1(concepts, entries, combos):
       <li><b>Trace stepper</b>: prev / play / next, token chips, and Token / Rule / State / Stack details.</li>
       <li><b>Footer</b>: "For decision support only. Not a diagnosis."</li>
     </ul>
+    <h3>Navigation and screens</h3>
+    <ul>
+      <li><b>Start</b>: the mark, "LingGaling", "Ilocano to medical terms", "v1.0 draft", a Start button, and "Works offline. Inputs stay on your device." The launch motion draws the leaf, then the pulse, fades the name in and raises the button.</li>
+      <li><b>Settings</b>: Appearance (System / Light / Dark), Text size (100 to 200%), Reduce motion, and About ("Works offline. Inputs stay on your device." / "Not a diagnosis"). Settings persist on the device.</li>
+      <li><b>Translate</b>: input, result, history and the automaton tracking mode.</li>
+    </ul>
+
+    <h3>Logo</h3>
+    <p>A heart-shaped leaf for healing with a pulse line for signal and speech.
+    On dark, the leaf takes the text color and the pulse is peach (#FEC9B7); on
+    light the leaf is #14194D and the pulse #0E7C74; the app icon is green
+    (#1D9E75) with a white leaf and a peach pulse. Keep 25% clear space, use
+    24dp minimum, and never stretch, rotate or shadow the mark.</p>
+
+    <h3>Motion</h3>
+    <p>100, 200, 300 and 500 ms; enter easeOutCubic, exit easeInCubic, move
+    easeInOutCubic. One focal motion at a time, 30 to 40% overlap, 40 to 60 ms
+    stagger. No bounce, shake or flashing. Reduce motion swaps movement for an
+    instant change while keeping color changes.</p>
+
     <p>The layout is phone-first with a 560 dp maximum content width, so the same
     screen works on mobile and on desktop web.</p>
     """
 
     screens = """
     <h2>Screenshots of Functions</h2>
+    <img class="shot" src="assets/screen_start.jpg" alt="Start screen">
+    <p class="caption">Start: the mark, the name and the Start button. Works offline; inputs stay on the device.</p>
     <img class="shot" src="assets/screen_main.jpg" alt="Main screen">
     <p class="caption">Main screen: Ilocano input, Translate, Result / How it works.</p>
     <img class="shot" src="assets/screen_translated.jpg" alt="Translated">

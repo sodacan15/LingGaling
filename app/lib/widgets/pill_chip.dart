@@ -23,10 +23,13 @@ class PillChip extends StatelessWidget {
     final tone = color ?? (emphasized ? colors.primary : colors.outline);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: tone.withValues(alpha: emphasized ? 1 : 0.7)),
+        border: Border.all(
+          width: 1.5,
+          color: tone.withValues(alpha: emphasized ? 1 : 0.7),
+        ),
         color: emphasized ? tone.withValues(alpha: 0.12) : null,
       ),
       child: Text(
