@@ -3,6 +3,9 @@ import 'package:linggaling_engine/linggaling_engine.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import 'desktop_sqlite.dart'
+    if (dart.library.io) 'desktop_sqlite_io.dart';
+
 /// The only file in the app that touches the SQLite plugin.
 ///
 /// At first launch it runs the bundled SQL into on-device SQLite, then reads
@@ -22,7 +25,8 @@ class SqliteLexiconRepository implements LexiconRepository {
 
   @override
   Future<Lexicon> load() async {
-    final path = p.join(await getDatabasesPath(), databaseName);
+    initDesktopSqlite(); // Linux desktop: no native sqflite plugin, use FFI
+    final path = p.join(await databaseDirectory(), databaseName);
     final database = await openDatabase(
       path,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),

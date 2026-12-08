@@ -9,7 +9,8 @@ import 'seed_data.g.dart';
 /// With arguments it translates them once and exits; with no arguments it
 /// reads lines interactively. Build with:
 ///
-///     dart compile exe bin/linggaling.dart -o LingGaling.exe
+///     dart compile exe bin/linggaling.dart -o LingGaling.exe   (Windows)
+///     tool/build_cli_linux.sh                                   (Linux)
 void main(List<String> args) {
   final lexicon = buildSeedLexicon();
 
