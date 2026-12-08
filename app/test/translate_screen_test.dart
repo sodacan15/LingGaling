@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linggaling_app/controllers/translate_controller.dart';
+import 'package:linggaling_app/data/history_store.dart';
 import 'package:linggaling_app/theme/app_theme.dart';
 import 'package:linggaling_app/views/translate_screen.dart';
 import 'package:linggaling_app/widgets/pill_chip.dart';
@@ -109,7 +110,7 @@ void main() {
 
     expect(find.text('Not recognized'), findsOneWidget);
     expect(find.text('The word'), findsOneWidget);
-    expect(find.widgetWithText(PillChip, 'kamoras'), findsOneWidget);
+    expect(find.widgetWithText(PillChip, 'kamoras'), findsWidgets);
     expect(find.text('is not in the lexicon.'), findsOneWidget);
     expect(
       find.text('Check the spelling or reword the phrase.'),
@@ -135,5 +136,80 @@ void main() {
 
     expect(find.text('fever'), findsOneWidget);
     expect(find.text('Translated'), findsOneWidget);
+  });
+
+  testWidgets('saves inputs in history and reuses them', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = InMemoryHistoryStore();
+    final controller = TranslateController(
+      const Lexicon(
+        <String, Concept>{'gurigor': feverConcept},
+        <CombinationRow>[feverRow],
+      ),
+      historyStore: store,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: TranslateScreen(controller: controller)),
+    );
+
+    await translate(tester, 'gurigor');
+
+    expect(find.text('Recent'), findsOneWidget);
+    expect(find.widgetWithText(PillChip, 'gurigor'), findsOneWidget);
+    expect(store.entries.single.input, 'gurigor');
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.tap(find.widgetWithText(PillChip, 'gurigor'));
+    await tester.pump();
+
+    expect(find.text('fever'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      'gurigor',
+    );
+  });
+
+  testWidgets('clears the saved history', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = InMemoryHistoryStore();
+    final controller = TranslateController(
+      const Lexicon(
+        <String, Concept>{'gurigor': feverConcept},
+        <CombinationRow>[feverRow],
+      ),
+      historyStore: store,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: TranslateScreen(controller: controller)),
+    );
+
+    await translate(tester, 'gurigor');
+    await tester.tap(find.text('Clear'));
+    await tester.pump();
+
+    expect(find.text('Recent'), findsNothing);
+    expect(store.entries, isEmpty);
+  });
+
+  testWidgets('offers copy as text for an accepted result', (tester) async {
+    await pumpScreen(
+      tester,
+      const Lexicon(
+        <String, Concept>{'gurigor': feverConcept},
+        <CombinationRow>[feverRow],
+      ),
+    );
+
+    await translate(tester, 'gurigor');
+
+    expect(find.text('Copy as text'), findsOneWidget);
   });
 }

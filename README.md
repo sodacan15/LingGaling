@@ -60,6 +60,7 @@ linggaling/
   docs/                     # documentation PDFs (and their HTML sources)
     LingGaling-App-Design-Bible.pdf
     LingGaling-Automata-and-Lexicon.pdf
+    LingGaling-Group5-Project-Documentation.pdf
   tool/
     sync_db_assets.dart     # copies db/*.sql into app/assets/db/
 ```

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LingGaling - Group 5 Project Documentation</title><style>
+@page { size: A4; margin: 15mm 14mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #1B1F3B; font-size: 10.2pt;
+       line-height: 1.5; margin: 0; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: #0C2A5A; }
+h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6pt; }
+h2 { font-size: 15.5pt; margin: 20pt 0 7pt; padding-bottom: 3pt;
+     border-bottom: 2pt solid #1F9E80; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #14194D; page-break-after: avoid; }
+p { margin: 4pt 0 7pt; }
+ul, ol { margin: 3pt 0 8pt 16pt; padding: 0; }
+li { margin: 2pt 0; }
+a { color: #0E7C74; text-decoration: none; }
+.muted { color: #5A6480; }
+.small { font-size: 8.6pt; }
+.c { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; text-align: center; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+             background: #F0F3F9; padding: 0 2pt; border-radius: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 7pt 0 12pt; font-size: 8.8pt; }
+th { background: #14194D; color: #fff; text-align: left; padding: 4pt 5pt;
+     font-weight: 600; }
+td { border-bottom: 0.5pt solid #C9CEDE; padding: 3.2pt 5pt; vertical-align: top; }
+tr:nth-child(even) td { background: #F2F5FA; }
+.callout { border-left: 3pt solid #1F9E80; background: #EDF7F4; padding: 7pt 10pt;
+           margin: 9pt 0; border-radius: 0 4pt 4pt 0; }
+.warn { border-left-color: #B26A1B; background: #FBF3E9; }
+.cover { text-align: center; padding-top: 30mm; page-break-after: always; }
+.cover .logo { width: 118pt; border-radius: 18pt; }
+.cover .lede { font-family: Georgia, serif; font-size: 15pt; color: #0E7C74;
+               margin: 4pt 0 14pt; }
+.cover .meta { font-size: 9.5pt; color: #5A6480; }
+.contents { margin-top: 20pt; text-align: left; display: inline-block; }
+.intro { max-width: 430pt; margin: 18pt auto 0; text-align: left; }
+.intro h3 { margin-top: 0; }
+.contents td { border: none; background: none !important; padding: 1.5pt 8pt; }
+.pill { display: inline-block; border: 0.8pt solid #1F9E80; color: #0E7C74;
+        border-radius: 8pt; padding: 0 5pt; font-size: 7.8pt; margin: 0 2pt 2pt 0; }
+.pill.warn { border-color: #B26A1B; color: #8A4B1F; }
+.pill.err { border-color: #A3294F; color: #A3294F; }
+.shot { width: 58%; display: block; margin: 6pt auto 2pt; border: 0.8pt solid #D5DAE6;
+        border-radius: 5pt; }
+.caption { text-align: center; font-size: 8.6pt; color: #5A6480; margin: 0 0 12pt; }
+.kv { font-size: 8.8pt; }
+.kv td { border: none; background: none !important; padding: 1.5pt 6pt 1.5pt 0; }
+.kv td:first-child { color: #5A6480; width: 74pt; }
+.section { page-break-before: always; }
+svg { width: 100%; height: auto; margin: 6pt 0 10pt; }
+.swatch { display: inline-block; width: 9pt; height: 9pt; border-radius: 2pt;
+          border: 0.5pt solid #888; vertical-align: -1pt; margin-right: 3pt; }
+.pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 4pt;
+            margin: 8pt 0 10pt; }
+.pipeline .box { border: 0.8pt solid #33415C; border-radius: 5pt; padding: 4pt 7pt;
+                 font-size: 8.8pt; background: #fff; }
+.pipeline .arrow { color: #1F9E80; font-weight: 700; }
+
+@page { size: A4; margin: 16mm 15mm 18mm; }
+body { font-family: "Times New Roman", Georgia, serif; font-size: 10.8pt; line-height: 1.45; }
+h1, h2, h3 { font-family: "Times New Roman", Georgia, serif; color: #14194D; }
+h2 { border-bottom: 1pt solid #7A0019; }
+.pup-head { text-align: center; border-bottom: 1.2pt solid #7A0019; padding-bottom: 5pt; margin-bottom: 14pt; }
+.pup-head .republic { font-size: 9.5pt; }
+.pup-head .name { color: #7A0019; font-weight: bold; font-size: 12pt; }
+.pup-head .college { color: #0C2A5A; font-weight: bold; font-size: 10.5pt; }
+.title-page { border: 1pt solid #333; padding: 24pt 30pt; text-align: center; page-break-after: always; }
+.title-page .seal { width: 44pt; height: 44pt; border-radius: 50%; background: #F7E8C8;
+  border: 2pt solid #7A0019; color: #B8860B; font-size: 22pt; line-height: 44pt;
+  margin: 0 auto 8pt; }
+.title-page .univ { font-weight: bold; font-size: 12pt; letter-spacing: 0.4pt; }
+.title-page .paper-title { font-size: 15.5pt; font-weight: bold; margin: 34pt 0 26pt; line-height: 1.35; }
+.title-page p { margin: 10pt 0; }
+.title-page .members { line-height: 1.4; }
+.code { background: #F4F6FA; border: 0.6pt solid #C9CEDE; border-radius: 3pt;
+  padding: 6pt 8pt; font-size: 7.7pt; line-height: 1.35; white-space: pre-wrap;
+  font-family: Consolas, "Courier New", monospace; }
+.gantt { margin: 8pt 0 12pt; }
+.g-row { display: flex; align-items: center; margin: 2pt 0; }
+.g-label { width: 180pt; font-size: 8pt; flex: none; padding-right: 6pt; }
+.g-track { position: relative; flex: 1; height: 9pt; background: #EEF1F7; border-radius: 2pt; }
+.g-bar { position: absolute; top: 0; height: 9pt; border-radius: 2pt; }
+.g-research { background: #2F8F7F; }
+.g-validation { background: #D9A441; }
+.g-development { background: #3B5BA9; }
+.g-testing { background: #B23A3A; }
+.g-axis { display: flex; margin-left: 186pt; font-size: 7.2pt; color: #666; }
+.g-axis span { flex: 1; }
+.legend span { margin-right: 10pt; font-size: 8pt; }
+.legend i { display: inline-block; width: 8pt; height: 8pt; border-radius: 2pt; margin-right: 3pt; }
+.refs p { font-size: 8.8pt; text-indent: -16pt; margin-left: 16pt; }
+</style></head>
+<body>
+
+<section class="title-page">
+  <div class="seal">&#9733;</div>
+  <div class="univ">POLYTECHNIC UNIVERSITY OF THE PHILIPPINES</div>
+  <div class="paper-title">LingGaling: A Moore DFA and Pushdown Automaton Framework for
+  Translating Ilocano Symptom Terms into Standardized Medical Terminology</div>
+  <p>Presented to the<br>Faculty of the College of Computer and Information Science<br>
+  <b>POLYTECHNIC UNIVERSITY OF THE PHILIPPINES - Sta. Mesa</b><br>A.Y. 2026-2027</p>
+  <p>In partial fulfillment of the course<br><b>COSC 302 - Automata and Language Theory</b></p>
+  <p>Presented by:</p>
+  <p class="members"><b>GROUP 5</b><br><br>
+  James, Crystal Jane A.<br>
+  Lozano, Mac Edison S.<br>
+  Perdon, James Christian J.<br>
+  Valeza, Reinwald Marone</p>
+  <p><b>BSCS 3-5</b></p>
+  <p><b>Prof. Ria A. Sagum</b><br>Instructor</p>
+  <p>December 09, 2026</p>
+</section>
+
+
+<div class="pup-head">
+  <div class="republic">Republic of the Philippines</div>
+  <div class="name">POLYTECHNIC UNIVERSITY OF THE PHILIPPINES</div>
+  <div class="college">College of Computer and Information Science</div>
+</div>
+
+<h2>I. System Architecture (Automaton)</h2>
+<p>LingGaling is a five-stage pipeline: <b>Normalizer</b>, <b>Tokenizer</b>,
+<b>Moore DFA</b>, <b>Pushdown Automaton</b> and <b>Resolver</b>. The DFA reads one
+word at a time and emits a <code>(class, term)</code> token; the PDA reads those
+token classes and uses a stack to hold pending modifiers and predicates until the
+body part or symptom arrives; the Resolver maps each accepted clause through the
+combination table.</p>
+<h3>Word level: Moore DFA</h3>
+
+<svg viewBox="0 0 700 205" xmlns="http://www.w3.org/2000/svg"
+     font-family="Segoe UI, Arial" font-size="12">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#33415C"/>
+    </marker>
+  </defs>
+  <rect x="10" y="70" width="120" height="44" rx="8" fill="#E8F5F2" stroke="#1F9E80"/>
+  <text x="70" y="97" text-anchor="middle" font-weight="600">word w</text>
+  <line x1="130" y1="92" x2="214" y2="92" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="220" y="62" width="150" height="60" rx="8" fill="#FFFFFF" stroke="#33415C"/>
+  <text x="295" y="87" text-anchor="middle">w in lexicon K?</text>
+  <text x="295" y="105" text-anchor="middle" fill="#5A6480" font-size="10.5">dictionary lookup</text>
+  <line x1="370" y1="80" x2="440" y2="45" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="394" y="54" fill="#1F9E80" font-weight="600">yes</text>
+  <rect x="445" y="16" width="240" height="54" rx="8" fill="#E8F5F2" stroke="#1F9E80"/>
+  <text x="565" y="38" text-anchor="middle">q_concept (Moore state)</text>
+  <text x="565" y="56" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5">lambda = (class, term)</text>
+  <line x1="370" y1="104" x2="440" y2="139" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="394" y="138" fill="#A3294F" font-weight="600">no</text>
+  <rect x="445" y="112" width="240" height="54" rx="8" fill="#FDEEF3" stroke="#A3294F"/>
+  <text x="565" y="134" text-anchor="middle">q_bottom</text>
+  <text x="565" y="152" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5">lambda = bottom (UNKNOWN_WORD)</text>
+  <text x="10" y="193" fill="#5A6480" font-size="10.5">Every state has the same transitions, so the DFA is a word -&gt; (state, class, term) dictionary.</text>
+</svg>
+
+<h3>Phrase level: pushdown automaton</h3>
+
+<svg viewBox="0 0 700 265" xmlns="http://www.w3.org/2000/svg"
+     font-family="Segoe UI, Arial" font-size="12">
+  <defs>
+    <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#33415C"/>
+    </marker>
+  </defs>
+  <circle cx="95" cy="140" r="34" fill="#FFFFFF" stroke="#33415C" stroke-width="1.5"/>
+  <text x="95" y="145" text-anchor="middle" font-weight="600">q0</text>
+  <text x="95" y="190" text-anchor="middle" font-size="10.5" fill="#5A6480">READ</text>
+  <path d="M 70 111 C 48 68, 142 68, 120 111" fill="none" stroke="#33415C"
+        stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="95" y="58" text-anchor="middle" font-size="10.5">R1 m &#183; R2 p &#183; R3 f</text>
+
+  <line x1="129" y1="140" x2="261" y2="140" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="195" y="130" text-anchor="middle" font-size="10.5">R4 b, p/&#949; &#183; R5 s</text>
+
+  <circle cx="305" cy="140" r="34" fill="#FFFFFF" stroke="#33415C" stroke-width="1.5"/>
+  <text x="305" y="145" text-anchor="middle" font-weight="600">q1</text>
+  <text x="305" y="190" text-anchor="middle" font-size="10.5" fill="#5A6480">CLOSE</text>
+  <path d="M 280 111 C 258 68, 352 68, 330 111" fill="none" stroke="#33415C"
+        stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="305" y="58" text-anchor="middle" font-size="10.5">R6 &#949;, m/&#949;</text>
+
+  <line x1="339" y1="140" x2="471" y2="140" stroke="#33415C" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="405" y="130" text-anchor="middle" font-size="10.5">R9 &#949;, Z0/Z0</text>
+
+  <circle cx="515" cy="140" r="34" fill="#FFFFFF" stroke="#33415C" stroke-width="1.5"/>
+  <circle cx="515" cy="140" r="29" fill="none" stroke="#33415C" stroke-width="1.5"/>
+  <text x="515" y="145" text-anchor="middle" font-weight="600">q2</text>
+  <text x="515" y="190" text-anchor="middle" font-size="10.5" fill="#5A6480">ACCEPT</text>
+
+  <path d="M 305 174 C 305 232, 95 232, 95 174" fill="none" stroke="#33415C"
+        stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="200" y="248" text-anchor="middle" font-size="10.5">R7 c, Z0/Z0 &#183; R8 x, Z0/Z0</text>
+</svg>
+
+<p>Classes: <b>b</b> body part, <b>p</b> predicate, <b>s</b> self-contained
+symptom, <b>mn</b> negation, <b>ms</b> severe, <b>ml</b> mild, <b>f</b> function
+word, <b>c</b> "and", <b>x</b> "but". Ilocano is predicate-first, so modifiers and
+predicates are stacked before the body part; the stack also ends negation at a
+clause boundary.</p>
+
+<h3>Accepted symptom phrases</h3>
+<p>These phrases are covered by the current automaton. Each is a predicate
+(<code>sakit</code>, <code>nasakit</code>, <code>agsakit</code>), an optional
+function word or ligature (<code>ti</code>, <code>nga</code>), and a body part
+(<code>ulo</code>, <code>ulok</code>, <code>buksit</code>).</p>
+<table>
+  <tr><th style="width:120pt">Phrase</th><th style="width:150pt">Token classes</th>
+      <th style="width:80pt">PDA rules</th><th>Result</th></tr>
+  <tr><td>nasakit ti ulo</td><td><span class='pill'>nasakit p</span> <span class='pill'>ti f</span> <span class='pill'>ulo b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>cephalalgia <span class='muted small'>[qPAIN+qHEAD]</span></td></tr><tr><td>nasakit ti ulok</td><td><span class='pill'>nasakit p</span> <span class='pill'>ti f</span> <span class='pill'>ulok b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>cephalalgia <span class='muted small'>[qPAIN+qHEAD]</span></td></tr><tr><td>sakit ti ulo</td><td><span class='pill'>sakit p</span> <span class='pill'>ti f</span> <span class='pill'>ulo b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>cephalalgia <span class='muted small'>[qPAIN+qHEAD]</span></td></tr><tr><td>sakit ti ulok</td><td><span class='pill'>sakit p</span> <span class='pill'>ti f</span> <span class='pill'>ulok b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>cephalalgia <span class='muted small'>[qPAIN+qHEAD]</span></td></tr><tr><td>agsakit ulo</td><td><span class='pill'>agsakit p</span> <span class='pill'>ulo b</span></td><td class='small'>R2 &rarr; R4 &rarr; R9</td><td>cephalalgia <span class='muted small'>[qPAIN+qHEAD]</span></td></tr><tr><td>agsakit ulok</td><td><span class='pill'>agsakit p</span> <span class='pill'>ulok b</span></td><td class='small'>R2 &rarr; R4 &rarr; R9</td><td>cephalalgia <span class='muted small'>[qPAIN+qHEAD]</span></td></tr><tr><td>agsakit ti ulo</td><td><span class='pill'>agsakit p</span> <span class='pill'>ti f</span> <span class='pill'>ulo b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>cephalalgia <span class='muted small'>[qPAIN+qHEAD]</span></td></tr><tr><td>nasakit buksit</td><td><span class='pill'>nasakit p</span> <span class='pill'>buksit b</span></td><td class='small'>R2 &rarr; R4 &rarr; R9</td><td>abdominal pain <span class='muted small'>[qPAIN+qABD]</span></td></tr><tr><td>nasakit ti buksit</td><td><span class='pill'>nasakit p</span> <span class='pill'>ti f</span> <span class='pill'>buksit b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>abdominal pain <span class='muted small'>[qPAIN+qABD]</span></td></tr><tr><td>nasakit nga buksit</td><td><span class='pill'>nasakit p</span> <span class='pill'>nga f</span> <span class='pill'>buksit b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>abdominal pain <span class='muted small'>[qPAIN+qABD]</span></td></tr><tr><td>sakit ti buksit</td><td><span class='pill'>sakit p</span> <span class='pill'>ti f</span> <span class='pill'>buksit b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>abdominal pain <span class='muted small'>[qPAIN+qABD]</span></td></tr><tr><td>sakit buksit</td><td><span class='pill'>sakit p</span> <span class='pill'>buksit b</span></td><td class='small'>R2 &rarr; R4 &rarr; R9</td><td>abdominal pain <span class='muted small'>[qPAIN+qABD]</span></td></tr><tr><td>agsakit buksit</td><td><span class='pill'>agsakit p</span> <span class='pill'>buksit b</span></td><td class='small'>R2 &rarr; R4 &rarr; R9</td><td>abdominal pain <span class='muted small'>[qPAIN+qABD]</span></td></tr><tr><td>agsakit ti buksit</td><td><span class='pill'>agsakit p</span> <span class='pill'>ti f</span> <span class='pill'>buksit b</span></td><td class='small'>R2 &rarr; R3 &rarr; R4 &rarr; R9</td><td>abdominal pain <span class='muted small'>[qPAIN+qABD]</span></td></tr>
+</table>
+
+<h2>II. Pseudocode</h2>
+<pre class="code">ALGORITHM Translate(raw, L)
+INPUT:  raw Ilocano text; L = lexicon (surface forms, concepts, combinations)
+OUTPUT: TranslationResult(status, reason, failedWord, clauses)
+
+  words  &larr; Normalize(raw, L)       // lower-case, strip punctuation, merge
+                                      // multi-word entries, move "unay"
+  if words = empty then return NOT_RECOGNIZED(EMPTY_INPUT)
+
+  tokens, ignored &larr; DfaRun(words) // Moore DFA: one (class, term) per word;
+                                      // unknown words are skipped and listed
+  if tokens = empty then return NOT_RECOGNIZED(UNKNOWN_WORD, ignored)
+
+  clauses, reason &larr; PdaParse(tokens)
+  // stack machine, rules R1-R9:
+  //   R1/R2 push modifier/predicate, R3 skip function word,
+  //   R4 pop predicate + compose, R5 record symptom, R6 attach modifier,
+  //   R7/R8 new clause on "and"/"but", R9 accept with an empty stack
+  if reason != null then return NOT_RECOGNIZED(reason) + recognized words
+
+  return Resolve(clauses, L)          // combination lookup; attach negation (mn)
+                                      // and severity (ms/ml)
+                                      // NO_COMBINATION / BLOCKED_IDIOM / TERM_PENDING
+</pre>
+
+<h2>III. Image Documentation</h2>
+<p>The interface is built from the LingGaling Design Bible: a gradient header, a
+serif input card, pill controls, and result cards with status icons and chips.</p>
+<img class="shot" src="assets/screen_main.jpg" alt="Main screen">
+<p class="caption">Main screen: Ilocano input, Translate, and the Result / How it works switch.</p>
+<img class="shot" src="assets/screen_translated.jpg" alt="Translated result">
+<p class="caption">Accepted result: fever (negated, exact) and cephalalgia (severe, synonym).</p>
+<img class="shot" src="assets/screen_how_technical.jpg" alt="Technical trace">
+<p class="caption">Automaton tracking mode: the PDA trace with token, rule, state and stack.</p>
+
+<h2>IV. Code Implementation Documentation</h2>
+<h3>4.1 App Interface Screenshot</h3>
+<img class="shot" src="assets/screen_not_recognized.jpg" alt="Not recognized">
+<p class="caption">Failure path: the structure is invalid, but the recognized words
+and the ignored words are still reported.</p>
+
+<h3>4.2 Code Snippet</h3>
+<p><b>Normalizer</b> (<code>engine/lib/models/normalizer.dart</code>)</p>
+<pre class="code">import &#x27;entities.dart&#x27;;
+
+/// Normalizer and Tokenizer (design guide section 7).
+///
+/// [Normalizer.normalize] returns the words ready for the Moore DFA.
+/// Multi-word lexicon entries are merged into a single element that still
+/// contains a space, so the DFA can look them up as one word.
+class Normalizer {
+  const Normalizer();
+
+  List&lt;String&gt; normalize(String raw, Lexicon lexicon) {
+    // 1. Lowercase.
+    var text = raw.toLowerCase();
+
+    // 2. Remove punctuation such as commas and periods.
+    text = text.replaceAll(RegExp(r&#x27;[.,!?;:&quot;()\[\]{}]&#x27;), &#x27; &#x27;);
+
+    // 3. Slash handling [O]. Default used here: &#x27;/&#x27; becomes &#x27;ken&#x27;.
+    // TODO(slash): the group has not decided the slash rule (section 14).
+    text = text.replaceAll(&#x27;/&#x27;, &#x27; ken &#x27;);
+
+    // 4. Trim and collapse spaces.
+    text = text.trim().replaceAll(RegExp(r&#x27;\s+&#x27;), &#x27; &#x27;);
+    if (text.isEmpty) return const &lt;String&gt;[];
+
+    // 5. Merge multi-word entries by longest match.
+    final words =
+        _mergeMultiWordEntries(const Tokenizer().tokenize(text), lexicon);
+
+    // 6. &#x27;unay&#x27; comes after the word it modifies, but the PDA wants
+    //    modifiers first: move it in front of that word.
+    _moveUnay(words);
+
+    // 7. Spelling variants are separate lexicon rows; no affix rules in v1 [O].
+    return words;
+  }
+
+  List&lt;String&gt; _mergeMultiWordEntries(List&lt;String&gt; words, Lexicon lexicon) {
+    final forms = &lt;String&gt;{};
+    var maxLength = 1;
+    for (final form in lexicon.conceptByForm.keys) {
+      if (!form.contains(&#x27; &#x27;)) continue;
+      forms.add(form);
+      final length = form.split(&#x27; &#x27;).length;
+      if (length &gt; maxLength) maxLength = length;
+    }
+    if (forms.isEmpty) return words;
+
+    final merged = &lt;String&gt;[];
+    var i = 0;
+    while (i &lt; words.length) {
+      String? match;
+      for (var length = maxLength; length &gt;= 2; length--) {
+        if (i + length &gt; words.length) continue;
+        final candidate = words.sublist(i, i + length).join(&#x27; &#x27;);
+        if (forms.contains(candidate)) {
+          match = candidate;
+          break;
+        }
+      }
+      if (match == null) {
+        merged.add(words[i]);
+        i += 1;
+      } else {
+        merged.add(match);
+        i += match.split(&#x27; &#x27;).length;
+      }
+    }
+    return merged;
+  }
+
+  void _moveUnay(List&lt;String&gt; words) {
+    for (var i = 1; i &lt; words.length; i++) {
+      if (words[i] == &#x27;unay&#x27;) {
+        final previous = words[i - 1];
+        words[i - 1] = words[i];
+        words[i] = previous;
+      }
+    }
+  }
+}
+
+/// Splits normalized text on spaces.
+class Tokenizer {
+  const Tokenizer();
+
+  List&lt;String&gt; tokenize(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return const &lt;String&gt;[];
+    return trimmed.split(RegExp(r&#x27;\s+&#x27;));
+  }
+}
+</pre>
+<p><b>Moore DFA</b> (<code>engine/lib/models/moore_dfa.dart</code>)</p>
+<pre class="code">import &#x27;entities.dart&#x27;;
+
+/// Moore DFA over words (design guide section 8).
+///
+/// Every state has the same transitions, so the DFA is implemented as a
+/// dictionary lookup from normalized word to (state, class, term).
+class MooreDfa {
+  final Map&lt;String, Concept&gt; _byForm;
+
+  /// Builds the word -&gt; state lookup once.
+  MooreDfa(Lexicon lexicon) : _byForm = lexicon.conceptByForm;
+
+  /// Returns the tokens and the words that are not in the lexicon.
+  ///
+  /// Unknown words are skipped instead of rejecting the whole input. The
+  /// guide left this open (`[O]`, section 14: reject or skip and log); the
+  /// user asked for skip-and-show.
+  (List&lt;Token&gt; tokens, List&lt;String&gt; skippedWords) run(List&lt;String&gt; words) {
+    final tokens = &lt;Token&gt;[];
+    final skipped = &lt;String&gt;[];
+    for (final word in words) {
+      final concept = _byForm[word];
+      if (concept == null) {
+        skipped.add(word);
+        continue;
+      }
+      tokens.add(
+          Token(word, concept.conceptId, concept.tokenClass, concept.term));
+    }
+    return (tokens, skipped);
+  }
+}
+</pre>
+<p><b>PDA parse loop</b> (<code>engine/lib/models/pda.dart</code>, excerpt)</p>
+<pre class="code">  (List&lt;ParsedClause&gt; clauses, String? reason) parse(
+    List&lt;Token&gt; tokens, {
+    List&lt;PdaTraceStep&gt;? trace,
+  }) {
+    if (tokens.isEmpty) {
+      return (const &lt;ParsedClause&gt;[], &#x27;EMPTY_INPUT&#x27;);
+    }
+
+    final stack = &lt;Token&gt;[];
+    final clauses = &lt;ParsedClause&gt;[];
+    Token? predicate;
+    Token? body;
+    Token? symptom;
+    var modifiers = &lt;Token&gt;[];
+    var reading = true; // true = q0 READ, false = q1 CLOSE
+    var index = 0;
+
+    void record(
+      Token? token,
+      String rule,
+      String description,
+      String fromState,
+      String toState,
+    ) {
+      trace?.add(PdaTraceStep(
+        word: token?.word,
+        tokenClass: token?.tokenClass ?? &#x27;&#x27;,
+        rule: rule,
+        description: description,
+        fromState: fromState,
+        toState: toState,
+        stack: &lt;String&gt;[
+          for (final entry in stack.reversed) entry.tokenClass,
+          &#x27;Z0&#x27;,
+        ],
+      ));
+    }
+
+    while (true) {
+      if (reading) {
+        if (index &gt;= tokens.length) {
+          // End of input in q0: a pending predicate or modifier rejects.
+          record(null, &#x27;reject&#x27;, &#x27;pending items at end of input&#x27;, &#x27;q0&#x27;, &#x27;-&#x27;);
+          return (clauses, &#x27;INVALID_STRUCTURE&#x27;);
+        }
+        final token = tokens[index];
+        final tokenClass = token.tokenClass;
+
+        if (tokenClass == &#x27;mn&#x27; || tokenClass == &#x27;ms&#x27; || tokenClass == &#x27;ml&#x27;) {
+          stack.add(token); // R1
+          record(token, &#x27;R1&#x27;, &#x27;push modifier&#x27;, &#x27;q0&#x27;, &#x27;q0&#x27;);
+          index++;
+        } else if (tokenClass == &#x27;p&#x27;) {
+          stack.add(token); // R2
+          record(token, &#x27;R2&#x27;, &#x27;push predicate&#x27;, &#x27;q0&#x27;, &#x27;q0&#x27;);
+          index++;
+        } else if (tokenClass == &#x27;f&#x27;) {
+          record(token, &#x27;R3&#x27;, &#x27;ignore function word&#x27;, &#x27;q0&#x27;, &#x27;q0&#x27;);
+          index++; // R3
+        } else if (tokenClass == &#x27;b&#x27;) {
+          if (stack.isEmpty || stack.last.tokenClass != &#x27;p&#x27;) {
+            // Body part with no pending predicate on top.
+            record(token, &#x27;reject&#x27;, &#x27;body part with no predicate&#x27;, &#x27;q0&#x27;, &#x27;-&#x27;);
+            return (clauses, &#x27;INVALID_STRUCTURE&#x27;);
+          }
+          predicate = stack.removeLast(); // R4
+          body = token;
+          record(token, &#x27;R4&#x27;, &#x27;compose term&#x27;, &#x27;q0&#x27;, &#x27;q1&#x27;);
+          index++;
+          reading = false;
+        } else if (tokenClass == &#x27;s&#x27;) {
+          symptom = token; // R5
+          record(token, &#x27;R5&#x27;, &#x27;record symptom&#x27;, &#x27;q0&#x27;, &#x27;q1&#x27;);
+          index++;
+          reading = false;
+        } else {
+          record(token, &#x27;reject&#x27;, &#x27;no rule from q0&#x27;, &#x27;q0&#x27;, &#x27;-&#x27;);
+          return (clauses, &#x27;INVALID_STRUCTURE&#x27;);
+        }
+      } else {
+        // q1 CLOSE. R6: pop every modifier on top and attach it to the clause.
+        while (stack.isNotEmpty &amp;&amp; _isModifier(stack.last)) {
+          final modifier = stack.removeLast();
+          modifiers.add(modifier);
+          record(modifier, &#x27;R6&#x27;, &#x27;attach modifier&#x27;, &#x27;q1&#x27;, &#x27;q1&#x27;);
+        }
+
+        if (index &lt; tokens.length) {
+          final token = tokens[index];
+          if (token.tokenClass == &#x27;f&#x27;) {
+            record(token, &#x27;R3&#x27;, &#x27;ignore function word&#x27;, &#x27;q1&#x27;, &#x27;q1&#x27;);
+            index++; // function words are skipped everywhere
+            continue;
+          }
+          if ((token.tokenClass == &#x27;c&#x27; || token.tokenClass == &#x27;x&#x27;) &amp;&amp;
+              stack.isEmpty) {
+            // R7 / R8: &#x27;and&#x27; / &#x27;but&#x27; start a new clause when the stack is clear.
+            record(
+              token,
+              token.tokenClass == &#x27;c&#x27; ? &#x27;R7&#x27; : &#x27;R8&#x27;,
+              token.tokenClass == &#x27;c&#x27;
+                  ? &#x27;start new clause (and)&#x27;
+                  : &#x27;start new clause (but)&#x27;,
+              &#x27;q1&#x27;,
+              &#x27;q0&#x27;,
+            );
+            clauses.add(_clause(predicate, body, symptom, modifiers));
+            predicate = null;
+            body = null;
+            symptom = null;
+            modifiers = &lt;Token&gt;[];
+            reading = true;
+            index++;
+            continue;
+          }
+          // Modifiers stacked at a conjunction, another symptom in a row,
+          // or any other token with no rule from q1.
+          record(token, &#x27;reject&#x27;, &#x27;no rule from q1&#x27;, &#x27;q1&#x27;, &#x27;-&#x27;);
+          return (clauses, &#x27;INVALID_STRUCTURE&#x27;);
+        }
+
+        if (stack.isNotEmpty) {
+          // R9 needs Z0: a pending predicate rejects (e.g. nakakaro a sakit).
+          record(
+              null, &#x27;reject&#x27;, &#x27;stack is not empty at end of input&#x27;, &#x27;q1&#x27;, &#x27;-&#x27;);
+          return (clauses, &#x27;INVALID_STRUCTURE&#x27;);
+        }
+
+        clauses.add(_clause(predicate, body, symptom, modifiers));
+        record(null, &#x27;R9&#x27;, &#x27;accept&#x27;, &#x27;q1&#x27;, &#x27;q2&#x27;);
+        return (clauses, null); // R9: end of input with a clear stack -&gt; q2
+      }
+    }
+  }
+
+</pre>
+<p><b>Resolver</b> (<code>engine/lib/models/resolver.dart</code>, excerpt)</p>
+<pre class="code">  TranslationResult resolve(List&lt;ParsedClause&gt; clauses, Lexicon lexicon) {
+    final results = &lt;ClauseResult&gt;[];
+
+    for (final clause in clauses) {
+      final String key;
+      final CombinationRow? row;
+
+      if (clause.predicate != null &amp;&amp; clause.body != null) {
+        key = &#x27;${clause.predicate!.conceptId}+${clause.body!.conceptId}&#x27;;
+        row = _findRow(
+          lexicon,
+          predicate: clause.predicate!.conceptId,
+          body: clause.body!.conceptId,
+        );
+      } else if (clause.symptom != null) {
+        key = clause.symptom!.conceptId;
+        row = _findRow(lexicon, symptom: clause.symptom!.conceptId);
+      } else {
+        // The PDA never emits an empty clause; treat it as unresolvable.
+        return const TranslationResult(
+            Status.error, &#x27;NO_COMBINATION&#x27;, null, &lt;ClauseResult&gt;[]);
+      }
+
+      // 2. No row.
+      if (row == null) {
+        return const TranslationResult(
+            Status.error, &#x27;NO_COMBINATION&#x27;, null, &lt;ClauseResult&gt;[]);
+      }
+      // 3. Blocked idiom.
+      if (row.status == &#x27;blocked&#x27;) {
+        return const TranslationResult(
+            Status.error, &#x27;BLOCKED_IDIOM&#x27;, null, &lt;ClauseResult&gt;[]);
+      }
+      // 4. Row without a confirmed term.
+      final term = row.term;
+      if (term == null) {
+        return const TranslationResult(
+            Status.error, &#x27;TERM_PENDING&#x27;, null, &lt;ClauseResult&gt;[]);
+      }
+
+      // 5. Resolved clause: attach negation and severity.
+      final negated = clause.modifiers.any((m) =&gt; m.tokenClass == &#x27;mn&#x27;);
+      final hasSevere = clause.modifiers.any((m) =&gt; m.tokenClass == &#x27;ms&#x27;);
+      final hasMild = clause.modifiers.any((m) =&gt; m.tokenClass == &#x27;ml&#x27;);
+      String? severity;
+      if (hasSevere) {
+        severity = &#x27;severe&#x27;;
+      } else if (hasMild) {
+        severity = &#x27;mild&#x27;;
+      }
+      // TODO(multiple-severity) [O]: what to do when both are present is open;
+      // the default above prefers &#x27;severe&#x27;.
+
+      results.add(ClauseResult(key, term, row.mappingType, negated, severity));
+    }
+
+    return TranslationResult(Status.accepted, &#x27;&#x27;, null, results);
+  }
+
+</pre>
+
+<h3>4.3 Descriptive Breakdown</h3>
+<ul>
+  <li><b>Normalizer.</b> Lower-cases the input, removes punctuation, replaces a
+  slash with <code>ken</code>, collapses spaces, merges multi-word lexicon
+  entries by longest match, and moves <code>unay</code> before the word it
+  modifies so the PDA sees modifiers first.</li>
+  <li><b>Moore DFA.</b> All states share the same transitions, so the DFA is a
+  dictionary from a normalized word to <code>(state, class, term)</code>. Words
+  outside the lexicon reach <code>q&perp;</code>; the app skips and lists them
+  instead of rejecting the sentence.</li>
+  <li><b>PDA.</b> A stack holds pending modifiers and predicates. A body part
+  pops the predicate (R4); a symptom is recorded by itself (R5); modifiers are
+  attached after the clause core (R6); "and"/"but" start a new clause only when
+  the stack is clear (R7/R8); R9 accepts only at the end with an empty stack.
+  Negation therefore ends at the clause boundary.</li>
+  <li><b>Resolver.</b> The clause key is <code>predicate+body</code> (e.g.
+  <code>qPAIN+qHEAD</code>) or a symptom concept (e.g. <code>qFEVER</code>). A
+  missing row is <code>NO_COMBINATION</code>, a blocked row
+  <code>BLOCKED_IDIOM</code>, and an unconfirmed term <code>TERM_PENDING</code>.
+  Negation and severity are attached to the resolved clause.</li>
+</ul>
+
+<h2>V. Calendar of Activities</h2>
+<div class="gantt">
+  <div class="g-row"><span class="g-label">Research and collection of materials</span><span class="g-track"><span class="g-bar g-research" style="left:3.3%;width:26.7%"></span></span></div><div class="g-row"><span class="g-label">Summarization of research</span><span class="g-track"><span class="g-bar g-research" style="left:20.0%;width:13.3%"></span></span></div><div class="g-row"><span class="g-label">Finding validators</span><span class="g-track"><span class="g-bar g-research" style="left:0.0%;width:23.3%"></span></span></div><div class="g-row"><span class="g-label">Consultation with validators &amp; revisions</span><span class="g-track"><span class="g-bar g-validation" style="left:23.3%;width:20.0%"></span></span></div><div class="g-row"><span class="g-label">System design development</span><span class="g-track"><span class="g-bar g-development" style="left:43.3%;width:13.3%"></span></span></div><div class="g-row"><span class="g-label">Automaton development / simulation</span><span class="g-track"><span class="g-bar g-development" style="left:43.3%;width:16.7%"></span></span></div><div class="g-row"><span class="g-label">UI/UX development</span><span class="g-track"><span class="g-bar g-development" style="left:56.7%;width:20.0%"></span></span></div><div class="g-row"><span class="g-label">Backend and database development</span><span class="g-track"><span class="g-bar g-development" style="left:56.7%;width:20.0%"></span></span></div><div class="g-row"><span class="g-label">Integration and prototype draft</span><span class="g-track"><span class="g-bar g-development" style="left:76.7%;width:10.0%"></span></span></div><div class="g-row"><span class="g-label">Debugging, testing and user tests</span><span class="g-track"><span class="g-bar g-testing" style="left:86.7%;width:13.3%"></span></span></div>
+  <div class="g-axis"><span>Nov 01</span><span>Nov 06</span><span>Nov 11</span><span>Nov 16</span><span>Nov 21</span><span>Nov 26</span><span>Nov 30</span></div>
+</div>
+<div class="legend">
+  <span><i class="g-research"></i>Research</span>
+  <span><i class="g-validation"></i>Validation</span>
+  <span><i class="g-development"></i>Development</span>
+  <span><i class="g-testing"></i>Testing</span>
+</div>
+<table>
+  <tr><th>Task</th><th>Phase</th><th>Start</th><th>End</th><th>Duration</th></tr>
+  <tr><td>Research and collection of materials</td><td>Research</td><td>Nov 2</td><td>Nov 9</td><td>8 days</td></tr><tr><td>Summarization of research</td><td>Research</td><td>Nov 7</td><td>Nov 10</td><td>4 days</td></tr><tr><td>Finding validators</td><td>Research</td><td>Nov 1</td><td>Nov 7</td><td>7 days</td></tr><tr><td>Consultation with validators &amp; revisions</td><td>Validation</td><td>Nov 8</td><td>Nov 13</td><td>6 days</td></tr><tr><td>System design development</td><td>Development</td><td>Nov 14</td><td>Nov 17</td><td>4 days</td></tr><tr><td>Automaton development / simulation</td><td>Development</td><td>Nov 14</td><td>Nov 18</td><td>5 days</td></tr><tr><td>UI/UX development</td><td>Development</td><td>Nov 18</td><td>Nov 23</td><td>6 days</td></tr><tr><td>Backend and database development</td><td>Development</td><td>Nov 18</td><td>Nov 23</td><td>6 days</td></tr><tr><td>Integration and prototype draft</td><td>Development</td><td>Nov 24</td><td>Nov 26</td><td>3 days</td></tr><tr><td>Debugging, testing and user tests</td><td>Testing</td><td>Nov 27</td><td>Nov 30</td><td>4 days</td></tr>
+</table>
+
+<h2>VI. Contribution Matrix</h2>
+<p>The following table outlines the individual contributions of each team member
+for the Documentation and Programming phases of the project. Members are
+evaluated on a standardized 0 to 5 scoring system: 5 exceeds expectations,
+4 consistent and correct contributions, 3 baseline, 2 needs work, 1 needs major
+revisions, 0 no contributions.</p>
+<table>
+  <tr><th>NAME</th><th style="width:110pt">DOCUMENTATION</th><th style="width:110pt">PROGRAMMING</th></tr>
+  <tr><td>James, Crystal Jane A.</td><td class='c'>5</td><td class='c'>5</td></tr><tr><td>Lozano, Mac Edison S.</td><td class='c'>5</td><td class='c'>5</td></tr><tr><td>Perdon, James Christian J.</td><td class='c'>5</td><td class='c'>5</td></tr><tr><td>Valeza, Reinwald Marone</td><td class='c'>5</td><td class='c'>5</td></tr>
+</table>
+
+<h2>References</h2>
+<div class="refs">
+<p>Adoptante, A. J. M., Castro, J. A. D. v., Medrana, M. L. B., Ocampo, A. P. B., Peramo, E. C., &amp; Miranda, M. R. M. (2025). Benchmarking Open-Source Large Language Models on Code-Switched Tagalog-English Retrieval Augmented Generation. Journal of Advances in Information Technology, 16(2), 233-242. https://doi.org/10.12720/jait.16.2.233-242</p><p>Andrew McCallum. (n.d.). Introduction to Natural Language Processing - CS 585.</p><p>Barriers Readiness And Challenges Of Barangay Healthworkers (BHWS) In Utilizing Electronic Health Records Systems</p><p>Baliola, M. Y. T., Golpe, M. R., &amp; Advincula-Lopez, L. V. (2024). Gains and challenges of the Barangay Health Worker (BHW) program during COVID-19 in selected cities in the Philippines. Journal of Health Research, 38(1). https://archium.ateneo.edu/dev-stud-faculty-pubs/133/</p><p>Cajote, R. D., Cristina, R., Guevara, L., Gringo, M., Bayona, A. R., &amp; Lucas, R. G. (2024). Philippine Languages Database: A Multilingual Speech Corpora for Developing Systems for Philippine Spoken Languages.</p><p>Cognetta, M., &amp; Okazaki, N. (2025). Tokenization as Finite-State Transduction. Computational Linguistics, 51(4), 1119-1149. https://doi.org/10.1162/coli.a.23</p><p>Colorado Access. (2023, August 14). Language and healthcare access. https://www.coaccess.com/blog/language/</p><p>de Mesa, R. Y. H., Galingana, C. L. T., Tan-Lim, C. S. C., Javelosa, M. A. U., Panganiban, J. M. S., Fabian, N. M. C., Calderon, Y., Rey, M. P., Bernal-Sundiang, N., Sanchez, J. T., Dans, L. F., Casile, R. U., &amp; Dans, A. L. (2024). Facing the digital frontier: exploring user acceptance of electronic health records in an urban, rural and remote setting in the Philippines. BMJ Open Quality, 13(2). https://doi.org/10.1136/bmjoq-2023-002621</p><p>Dreisbach, C., Koleck, T. A., Bourne, P. E., &amp; Bakken, S. (2019). A systematic review of natural language processing and text mining of symptoms from electronic patient-authored text data. International Journal of Medical Informatics, 125, 37-46. https://doi.org/10.1016/j.ijmedinf.2019.02.008</p><p>Fraser, H., Crossland, D., Bacher, I., Ranney, M., Madsen, T., &amp; Hilliard, R. (2023). Comparison of Diagnostic and Triage Accuracy of Ada Health and WebMD Symptom Checkers, ChatGPT, and Physicians for Patients in an Emergency Department: Clinical Data Analysis Study. JMIR mHealth and uHealth, 11(1). https://doi.org/10.2196/49995</p><p>Herrera, M., Aich, A., &amp; Parde, N. (2022). TweetTaglish: A Dataset for Investigating Tagalog-English Code-Switching.</p><p>Hopcroft, J. E., Motwani, Rajeev., &amp; Ullman, J. D. (2007). Introduction to automata theory, languages, and computation. Pearson/Addison Wesley.</p><p>James Miranda, L. v. (2023). calamanCy: A Tagalog Natural Language Processing Toolkit. https://github.com/explosion/floret</p><p>Joshi, P., Sikder, S. S., Mekuria, F. T., Mateo, A., &amp; Bayombong, M. T. (2025). Digital health for Barangay Health Workers: a mixed-methods baseline assessment in Quezon, Philippines. https://doi.org/10.21203/rs.3.rs-7216218/v1</p><p>Koleck, T. A., Tatonetti, N. P., Bakken, S., Mitha, S., Henderson, M. M., George, M., Miaskowski, C., Smaldone, A., &amp; Topaz, M. (2021). Identifying symptom information in clinical notes using natural language processing. Nursing Research, 70(3), 173-183. https://doi.org/10.1097/NNR.0000000000000488</p><p>Kopka, M., von Kalckreuth, N., &amp; Feufel, M. A. (2025). Accuracy of online symptom assessment applications, large language models, and laypeople for self-triage decisions. Npj Digital Medicine, 8(1). https://doi.org/10.1038/s41746-025-01566-6</p><p>Mavmatrix, M., &amp; Qudah, F. (2019). PARSING CODE-SWITCHED TAGLISH LANGUAGE BY CREATING CONSTITUENTS. https://mavmatrix.uta.edu/cse_theses/370</p><p>Meyer, A. N. D., Giardina, T. D., Spitzmueller, C., Shahid, U., Scott, T. M. T., &amp; Singh, H. (2020). Patient perspectives on the usefulness of an artificial intelligence-assisted symptom checker: Cross-sectional survey study. Journal of Medical Internet Research, 22(1). https://doi.org/10.2196/14679</p><p>NowServing. (2025, June 13). Healthcare access for Filipinos in rural areas. https://nowserving.ph/blog/rural-healthcare-access-philippines/</p><p>Philippine Statistics Authority. (2025). Every 10 Filipinos, 9 have basic literacy while 7 have functional literacy. https://psa.gov.ph/content/every-10-filipinos-9-have-basic-literacy-while-7-have-functional-literacy</p><p>Postiglione, A. (2024). Finite State Automata on Multi-Word Units for Efficient Text-Mining. Mathematics, 12(4). https://doi.org/10.3390/math12040506</p><p>Sagae, K., &amp; Lavie, A. (2006). A Best-First Probabilistic Shift-Reduce Parser. Association for Computational Linguistics.</p><p>Salve, H. N., &amp; Tubil, P. N. T. (2025a). Bilingual Code-Switching Using XLM-RoBERTa. https://doi.org/10.36227/techrxiv.175756344.42614762/v1</p><p>Salve, H. N., &amp; Tubil, P. N. T. (2025b). Tokenization Efficiency in Code-Switched Text: Comparing SentencePiece and Byte-Pair Encoding on Taglish. https://doi.org/10.36227/techrxiv.175756338.86755792/v1</p><p>Steinkamp, J. M., Bala, W., Sharma, A., &amp; Kantrowitz, J. J. (2020). Task definition, annotated dataset, and supervised natural language processing models for symptom extraction from unstructured clinical notes. Journal of Biomedical Informatics, 102. https://doi.org/10.1016/j.jbi.2019.103354</p><p>Villanueva, J. M. (2022). Eliminating language barriers in public health communication via Machine-Aided Translation (MAT) and sociolinguistic analysis. International Journal of Linguistics and Translation Studies, 3(1), 41-55. https://doi.org/10.36892/ijlts.v3i1.205</p><p>Visperas, M., Borjal, C. J., Adoptante, J., Peramo, E., Abacial, D. S., &amp; Decano, M. M. (n.d.). iTANONG-DS: A Collection of Benchmark Datasets for Downstream Natural Language Processing Tasks on Select Philippine Languages. https://huggingface.co/dost-asti</p><p>Wallace, W., Chan, C., Chidambaram, S., Hanna, L., Acharya, A., Daniels, E., Normahani, P., Matin, R. N., Markar, S. R., Sounderajah, V., Liu, X., &amp; Darzi, A. (2024). Evaluating the diagnostic and triage performance of digital and online symptom checkers for the presentation of myocardial infarction; A retrospective cross-sectional study. PLOS Digital Health, 3(8). https://doi.org/10.1371/journal.pdig.0000558</p>
+</div>
+<h3>Project sources</h3>
+<div class="refs">
+<p>LingGaling App Design Guide, draft v0.1 (December 7, 2026). COSC 302, BSCS 3-5, PUP Sta. Mesa.</p><p>LingGaling Design Bible, draft (December 2026).</p><p>LingGaling Development Annotations, working document v1 (November 29, 2026).</p><p>Constantino, E. Ilokano Dictionary. University of Hawaii Press.</p><p>Rubino, C. (1997). A Reference Grammar of Ilocano. University of California, Santa Barbara.</p><p>Department of Health. Revised Implementing Rules and Regulations of RA 11332 (2020); Administrative Order 2020-0013.</p>
+</div>
+
+</body></html>

@@ -411,6 +411,8 @@ def build_doc1(concepts, entries, combos):
       <li>Unknown words are skipped and listed instead of rejecting the whole input; the recognized words are still shown.</li>
       <li>Spelling variants and synonym forms are separate lexicon rows (no affix rules yet).</li>
       <li>Mapping types are recorded on the combination rows and displayed as chips.</li>
+      <li>Recent inputs are saved with shared_preferences, can be tapped to reuse, and can be cleared.</li>
+      <li>An accepted result can be copied as text.</li>
       <li>The How it works tab replays the PDA trace step by step.</li>
       <li>Three builds share one codebase: Android APK, desktop web app, and a Windows CLI.</li>
     </ul>
@@ -623,20 +625,6 @@ terms.</p>
   terms and mapping types are still open decisions for the group. Entries with
   no confirmed term are stored as NULL and resolve to <code>TERM_PENDING</code>.
 </div>
-
-<h2>Suggested New Functions</h2>
-<table>
-  <tr><th style="width:190pt">Suggestion</th><th style="width:70pt">Status</th><th>Notes</th></tr>
-  <tr><td>Collect and save user input for later usage</td><td><span class="pill warn">TODO</span></td>
-      <td>No input history or persistence yet; the app keeps only the latest result in memory.</td></tr>
-  <tr><td>Make it a functional standalone app</td><td><span class="pill">Done</span></td>
-      <td>Android APK, Windows CLI executable and a desktop web build, all from the same codebase.</td></tr>
-  <tr><td>Add reusability, recording and such</td><td><span class="pill warn">Partial</span></td>
-      <td>The engine is a reusable pure-Dart package used by the app, the CLI and the tests. Recording/history is not implemented.</td></tr>
-  <tr><td>Automaton tracking mode that lets users see their input move in the automata</td>
-      <td><span class="pill">Done</span></td>
-      <td>The How it works tab replays the PDA trace with rule, state and stack, plus the DFA tokens.</td></tr>
-</table>
 
 <h2>After Doing: Push to GitHub</h2>
 <p>Documentation and build artifacts are pushed to

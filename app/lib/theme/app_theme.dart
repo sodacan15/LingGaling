@@ -100,9 +100,8 @@ TextStyle monoStyle(BuildContext context, {double size = 13}) {
 }
 
 ThemeData buildAppTheme(Brightness brightness) {
-  final colors = brightness == Brightness.dark
-      ? AppColors.dark
-      : AppColors.light;
+  final colors =
+      brightness == Brightness.dark ? AppColors.dark : AppColors.light;
   final base = ThemeData(
     brightness: brightness,
     useMaterial3: true,

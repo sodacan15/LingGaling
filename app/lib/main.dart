@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:linggaling_engine/linggaling_engine.dart';
 
 import 'controllers/translate_controller.dart';
+import 'data/history_store.dart';
 import 'data/seed_data.g.dart';
 import 'data/sqlite_lexicon_repository.dart';
 import 'theme/app_theme.dart';
@@ -18,10 +19,13 @@ Future<void> main() async {
   // uses the same seed data in memory instead (generated from db/*.sql).
   // TODO(web): the design guide targets Android and iOS only; confirm that a
   // web build stays in scope.
-  final Lexicon lexicon = kIsWeb
-      ? buildSeedLexicon()
-      : await SqliteLexiconRepository().load();
-  final controller = TranslateController(lexicon);
+  final Lexicon lexicon =
+      kIsWeb ? buildSeedLexicon() : await SqliteLexiconRepository().load();
+  final controller = TranslateController(
+    lexicon,
+    historyStore: SharedPreferencesHistoryStore(),
+  );
+  await controller.loadHistory();
 
   runApp(LingGalingApp(controller: controller));
 }

@@ -72,9 +72,8 @@ class _HowItWorksViewState extends State<HowItWorksView> {
   @override
   Widget build(BuildContext context) {
     final trace = widget.trace;
-    final step = _steps.isEmpty
-        ? null
-        : _steps[_step.clamp(0, _steps.length - 1)];
+    final step =
+        _steps.isEmpty ? null : _steps[_step.clamp(0, _steps.length - 1)];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,9 +131,8 @@ class _HowItWorksViewState extends State<HowItWorksView> {
           index: 3,
           title: 'Structure (PDA)',
           done: trace.pdaReason == null,
-          trailing: _steps.isEmpty
-              ? null
-              : 'Step ${_step + 1} of ${_steps.length}',
+          trailing:
+              _steps.isEmpty ? null : 'Step ${_step + 1} of ${_steps.length}',
           child: step == null
               ? Text(
                   'No structure steps for this input.',
@@ -205,14 +203,12 @@ class _HowItWorksViewState extends State<HowItWorksView> {
 String _plainStep(PdaTraceStep step) {
   final word = step.word ?? 'this word';
   return switch (step.rule) {
-    'R1' =>
-      '"$word" is a modifier (negation or severity), so it waits on '
-          'the stack.',
+    'R1' => '"$word" is a modifier (negation or severity), so it waits on '
+        'the stack.',
     'R2' => '"$word" is a symptom word; it waits for a body part.',
     'R3' => '"$word" is a function word and is skipped.',
-    'R4' =>
-      '"$word" is a body part: the pending predicate is popped and the '
-          'phrase is composed.',
+    'R4' => '"$word" is a body part: the pending predicate is popped and the '
+        'phrase is composed.',
     'R5' => '"$word" is a symptom on its own.',
     'R6' => '"$word" is attached to the clause.',
     'R7' => '"and" starts a new clause.',
@@ -380,8 +376,8 @@ class _RoundIconButton extends StatelessWidget {
             color: filled
                 ? colors.bg
                 : onPressed == null
-                ? colors.textMuted.withValues(alpha: 0.4)
-                : colors.text,
+                    ? colors.textMuted.withValues(alpha: 0.4)
+                    : colors.text,
           ),
         ),
       ),

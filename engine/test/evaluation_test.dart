@@ -51,6 +51,20 @@ void main() {
       'C24',
       'C25',
       'C26',
+      'C27',
+      'C28',
+      'C29',
+      'C30',
+      'C31',
+      'C32',
+      'C33',
+      'C34',
+      'C35',
+      'C36',
+      'C37',
+      'C38',
+      'C39',
+      'C40',
     ]) {
       final result = results.firstWhere((r) => r.testCase.caseId == id);
       expect(

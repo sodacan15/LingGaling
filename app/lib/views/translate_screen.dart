@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:linggaling_engine/linggaling_engine.dart';
 
 import '../controllers/translate_controller.dart';
+import '../models/history_entry.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pill_chip.dart';
 import '../widgets/segmented_pill.dart';
@@ -83,17 +85,35 @@ class _TranslateScreenState extends State<TranslateScreen> {
                           animation: widget.controller,
                           builder: (context, _) {
                             final trace = widget.controller.trace;
+                            final Widget panel;
                             if (_tab == 0) {
-                              return _ResultPanel(result: trace?.result);
-                            }
-                            if (trace == null) {
-                              return const _PlaceholderCard(
-                                text:
-                                    'Translate something first to see the '
+                              panel = _ResultPanel(result: trace?.result);
+                            } else if (trace == null) {
+                              panel = const _PlaceholderCard(
+                                text: 'Translate something first to see the '
                                     'steps.',
                               );
+                            } else {
+                              panel = HowItWorksView(trace: trace);
                             }
-                            return HowItWorksView(trace: trace);
+                            final history = widget.controller.history;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                panel,
+                                if (history.isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: 16),
+                                  _RecentSection(
+                                    entries: history,
+                                    onSelected: (entry) {
+                                      _input.text = entry.input;
+                                      widget.controller.reuse(entry);
+                                    },
+                                    onClear: widget.controller.clearHistory,
+                                  ),
+                                ],
+                              ],
+                            );
                           },
                         ),
                         const SizedBox(height: 20),
@@ -256,10 +276,26 @@ class _AcceptedBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _StatusHeader(
-          icon: Icons.check_circle_outline,
-          color: colors.success,
-          label: 'Translated',
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: _StatusHeader(
+                icon: Icons.check_circle_outline,
+                color: colors.success,
+                label: 'Translated',
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: _resultText(result)));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Copied')),
+                );
+              },
+              icon: const Icon(Icons.copy, size: 16),
+              label: const Text('Copy as text'),
+            ),
+          ],
         ),
         for (final clause in result.clauses) ...<Widget>[
           const SizedBox(height: 20),
@@ -287,6 +323,65 @@ class _AcceptedBody extends StatelessWidget {
         ],
       ],
     );
+  }
+}
+
+class _RecentSection extends StatelessWidget {
+  final List<HistoryEntry> entries;
+  final ValueChanged<HistoryEntry> onSelected;
+  final VoidCallback onClear;
+
+  const _RecentSection({
+    required this.entries,
+    required this.onSelected,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(Icons.history, size: 18, color: colors.textMuted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Recent',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+              TextButton(onPressed: onClear, child: const Text('Clear')),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              for (final entry in entries)
+                GestureDetector(
+                  onTap: () => onSelected(entry),
+                  child: PillChip(_short(entry.input)),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _short(String text) {
+    final compact = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return compact.length <= 38 ? compact : '${compact.substring(0, 37)}…';
   }
 }
 
@@ -412,7 +507,9 @@ class _PlaceholderCard extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.bodyMedium
+        style: Theme.of(context)
+            .textTheme
+            .bodyMedium
             ?.copyWith(color: colors.textMuted),
       ),
     );
@@ -420,20 +517,30 @@ class _PlaceholderCard extends StatelessWidget {
 }
 
 String _mappingLabel(String? mappingType) => switch (mappingType) {
-  'exact' => 'Exact',
-  'synonym' => 'Synonym',
-  'broader' => 'Broader',
-  _ => 'Mapping pending',
-};
+      'exact' => 'Exact',
+      'synonym' => 'Synonym',
+      'broader' => 'Broader',
+      _ => 'Mapping pending',
+    };
 
 String _messageFor(TranslationResult result) => switch (result.reason) {
-  'EMPTY_INPUT' => 'Type an Ilocano symptom term or phrase first.',
-  'INVALID_STRUCTURE' =>
-    'The words do not form a valid symptom phrase. Check the order or '
-        'reword the phrase.',
-  'TERM_PENDING' => 'No medical term is defined for this combination yet.',
-  'BLOCKED_IDIOM' =>
-    'This phrase is a known idiom and is not treated as a symptom.',
-  'NO_COMBINATION' => 'No medical term is defined for this combination.',
-  _ => result.reason,
-};
+      'EMPTY_INPUT' => 'Type an Ilocano symptom term or phrase first.',
+      'INVALID_STRUCTURE' =>
+        'The words do not form a valid symptom phrase. Check the order or '
+            'reword the phrase.',
+      'TERM_PENDING' => 'No medical term is defined for this combination yet.',
+      'BLOCKED_IDIOM' =>
+        'This phrase is a known idiom and is not treated as a symptom.',
+      'NO_COMBINATION' => 'No medical term is defined for this combination.',
+      _ => result.reason,
+    };
+
+String _resultText(TranslationResult result) => result.clauses.map((clause) {
+      final term = clause.term ?? clause.key;
+      final details = <String>[
+        if (clause.negated) 'negated',
+        if (clause.severity != null) clause.severity!,
+        if (clause.mappingType != null) clause.mappingType!,
+      ];
+      return details.isEmpty ? term : '$term (${details.join(', ')})';
+    }).join('\n');

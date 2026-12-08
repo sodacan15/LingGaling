@@ -134,14 +134,17 @@ Lexicon buildSeedLexicon() {
       CombinationRow(null, null, 'qDIARRHEA', 'term', 'diarrhea', 'exact'),
       CombinationRow(null, null, 'qWEAKNESS', 'term', 'weakness', 'synonym'),
       CombinationRow(null, null, 'qFATIGUE', 'term', 'fatigue', 'broader'),
-      CombinationRow(null, null, 'qBLEEDGUMS', 'term', 'bleeding gums', 'exact'),
-      CombinationRow(null, null, 'qNOSEBLEED', 'term', 'nose bleeding', 'exact'),
+      CombinationRow(
+          null, null, 'qBLEEDGUMS', 'term', 'bleeding gums', 'exact'),
+      CombinationRow(
+          null, null, 'qNOSEBLEED', 'term', 'nose bleeding', 'exact'),
       CombinationRow(null, null, 'qDRYCOUGH', 'term', 'dry cough', 'exact'),
       CombinationRow(null, null, 'qJAUNDICE', 'term', 'jaundice', 'exact'),
       CombinationRow(null, null, 'qREDEYE', 'term', 'eye redness', 'synonym'),
       CombinationRow('qPAIN', 'qJOINT', null, 'term', 'arthralgia', 'synonym'),
       CombinationRow('qPAIN', 'qMUSCLE', null, 'term', 'myalgia', 'synonym'),
-      CombinationRow(null, null, 'qDYSPNEA', 'term', 'difficulty breathing', 'exact'),
+      CombinationRow(
+          null, null, 'qDYSPNEA', 'term', 'difficulty breathing', 'exact'),
     ],
   );
 }
