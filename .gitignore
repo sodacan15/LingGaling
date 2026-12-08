@@ -7,6 +7,9 @@ build/
 *.iml
 .vscode/
 
+# Linux CLI build output (built by tool/build_cli_linux.sh; dist/LingGaling.exe stays tracked)
+dist/LingGaling
+
 # OS
 .DS_Store
 Thumbs.db
